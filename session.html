@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Today's Session · CTD Group Sessions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="page-session">
+  <div id="app"><p class="loading">Loading…</p></div>
+
+  <script src="assets/core.js"></script>
+  <script src="content/courses.js"></script>
+  <script src="assets/activities/checkin.js"></script>
+  <script src="assets/activities/teach.js"></script>
+  <script src="assets/activities/predict.js"></script>
+  <script src="assets/activities/error-detective.js"></script>
+  <script src="assets/activities/ai-review.js"></script>
+  <script src="assets/activities/bug-clinic.js"></script>
+  <script src="assets/activities/wrapup.js"></script>
+  <script>
+    (function () {
+      const { esc } = CTD;
+      const p = CTD.params();
+      const course = p.course || "python-intro";
+      const week = parseInt(p.week || "1", 10);
+      const day = CTD.dayInfo(p.day);
+      const root = document.getElementById("app");
+
+      CTD.loadWeek(course, week).then((w) => {
+        const plan = p.plan ? CTD.decodePlan(p.plan) : CTD.defaultPlan(w, day.phase);
+        const planStr = CTD.encodePlan(plan);
+        const c = CTD.course(course);
+        document.title = "Today's Session · Week " + week;
+        root.innerHTML =
+          '<header class="page-head">' +
+            '<p class="eyebrow">' + esc(c ? c.name : course) + " · Week " + week + "</p>" +
+            "<h1>" + esc(w.title) + "</h1>" +
+            '<p class="lede">This is the plan for today\'s session.</p>' +
+          "</header>" +
+          '<main class="agenda-wrap">' +
+            '<ol class="agenda">' +
+              plan.map(([id, m], i) => {
+                const b = CTD.blockInfo(id, w);
+                if (!b) return "";
+                return '<li><a class="agenda-item" href="' + CTD.url("activity.html", { course, week, day: day.id, plan: planStr, step: i }) + '">' +
+                  '<span class="ag-no">' + (i + 1) + "</span>" +
+                  '<span class="ag-text"><span class="ag-kind">' + esc(b.kind === "teach" ? "Learn" : b.kindLabel) + '</span><span class="ag-name">' + esc(b.name) + '</span><span class="ag-tag">' + esc(b.tagline) + "</span></span>" +
+                  '<span class="ag-time">' + m + " min</span>" +
+                  '<span class="ag-go" aria-hidden="true">→</span>' +
+                "</a></li>";
+              }).join("") +
+            "</ol>" +
+            '<p class="agenda-foot"><a href="' + CTD.url("index.html", { course, week, day: day.id, plan: planStr }) + '">Edit this plan</a></p>' +
+          "</main>";
+      }).catch((err) => CTD.fail(root, err));
+    })();
+  </script>
+</body>
+</html>
