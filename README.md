@@ -8,7 +8,7 @@ short **Teach** blocks (concept slides with a live Python editor) with **Practic
 Everything on the student screen is written for students. A new mentor can follow the steps as
 written, and the session will still be student-centered.
 
-**Status:** pilot. It covers Intro to Python, Week 1.
+**Status:** covers Intro to Python, Weeks 1–11.
 
 ---
 
@@ -16,7 +16,7 @@ written, and the session will still be student-centered.
 
 1. Open the **Session Builder** (`index.html`). Pick the course, the week, and the session day.
 2. Adjust the suggested plan if needed: swap blocks, reorder them, or change the times.
-   The builder shows how much of the hour is teaching and how much is practice.
+   Times change in 5-minute steps, because exact estimates are hard to make. The builder shows how much of the hour is teaching and how much is practice.
 3. Click **Open the student screen**, share that browser tab on Zoom, and open each block in order.
 4. Inside a block, the bar at the bottom tells students what to do next. Press **→** (or
    **Next**) to reveal the next step.
@@ -31,8 +31,8 @@ file sets its own suggested plans. Week 1 uses these:
 | Days | Where students are | Week 1 plan (60 min) | Teaching |
 |---|---|---|---|
 | Wed, Thu | New to the content | Check-in · Teach basics · Predict · Teach operators · Teach debugging · Error Detective · Wrap-up | 50% |
-| Fri–Sun | Partway through the assignment | Check-in · Teach operators · Teach debugging · AI Code Review · Bug Clinic · Wrap-up | 30% |
-| Mon, Tue | Fixing last bugs and submitting | Check-in · Teach version control · Bug Clinic · Wrap-up | 13% |
+| Fri–Sun | Partway through the assignment | Check-in · Teach operators · Teach debugging · AI Code Review · Bug Clinic · Wrap-up | 33% |
+| Mon, Tue | Fixing last bugs and submitting | Check-in · Teach version control · Bug Clinic · Wrap-up | 17% |
 
 ---
 
@@ -45,6 +45,7 @@ file sets its own suggested plans. Week 1 uses these:
 | **Predict-Then-Check** | Students read code, predict in a chat waterfall, explain, and then see the output | `predict` |
 | **Error Detective** | Students read a real error message from the bottom up: Where, What, Why, and then a fix | `errorDetective` |
 | **AI Code Review** | Students judge AI-written code against the real requirements and find problems *and* strengths | `aiReview` |
+| **Project Stand-up** | Each student shares what they finished, what is next, and where they are stuck, about 90 seconds each. For project weeks. | `standup` |
 | **Bug Clinic** | A student shares a bug and keeps the keyboard while the group suggests things to check. Includes a submission checklist. | `bugClinic` |
 | **Wrap-up** | Fist-to-five on the week's goals, an exit ticket, and what is due | `objectives`, `beforeNextSession` |
 
@@ -130,10 +131,58 @@ You do not need to change any code.
   note: "A small aside.",
   code: 'team = "Blue Herons"\nprint(team)',  // starter code for the live editor
   inputs: "45",                           // answers for input(), one per line
+  files: { "notes.txt": "line one\nline two\n" },  // data files the code can read
   ask: "A question for students.",       // shown in the prompt bar
   answer: "The answer, shown on the next step."
 }
 ```
+
+Other kinds of slides:
+
+- **Terminal commands, Git, JSON, and other non-Python code:** add `lang: "bash"` (or `"json"`,
+  `"text"`) and an optional `output`. The code appears as a fixed block instead of a live editor.
+  Record real output from a real terminal.
+- **Practice terminal:** add `terminal: { cwd: "~", tree: { "python_class": { "working": {},
+  "hello.py": "print('hi')" } } }` instead of `code`. In `tree`, a string is a file (its contents)
+  and an object is a folder. The tree is the student's home folder (`/Users/student`). The
+  terminal supports `pwd`, `ls`, `ls -a`, `ls -l`, `cd`, `mkdir`, `mkdir -p`, `touch`, `cat`,
+  `echo`, `clear`, and `python file.py` (which really runs the file).
+- **Python that cannot run in the browser** (for example `requests`, `matplotlib`, or `pytest`):
+  add `run: false`. The code appears highlighted but fixed, with an optional `output`. Record
+  the output from a real run on a computer, or copy it from the lesson.
+
+### Data files
+
+Code can read files. Add `files` to a slide, a Predict item, an Error Detective case, or an AI
+Code Review item. The keys are paths relative to the folder the program runs in
+(`/home/student/project`), so `"../data/expenses.csv"` also works. Every run starts with fresh
+copies of the files, and the editor shows any files the program creates or changes.
+
+### Other content fields
+
+| Field | Where | What it does |
+|---|---|---|
+| `input` | Predict, Error Detective | What the user types (shown to students; also used when checking) |
+| `fixInput` | Error Detective | Answers for `input()` when the checker runs the `fix` |
+| `testInput` | AI Code Review | Pre-fills the Input box when a mentor opens the code in the editor |
+| `sampleInput` | AI Code Review | Answers that produce `sampleOutput`, so the checker can compare them exactly |
+| `lang` | Predict, Error Detective, AI Code Review | `"bash"` for terminal commands; shown as a fixed block |
+| `run` | anywhere with `code` | `false` for Python that cannot run in the browser; shown as a fixed block |
+| `standup` | the week | Turns on the Project Stand-up block. `{}` uses the default questions; `{ prompts: [...] }` changes them |
+
+### Check a week before publishing
+
+Run the checker from this folder:
+
+```bash
+python3 tools/check_week.py content/python-intro/week-03.js
+```
+
+It confirms that the plans add up to 60 minutes in 5-minute steps, runs every Python snippet the
+same way the live editor does, compares the result with the recorded output, and flags common
+style-guide problems. Fix every **ERROR**. Read every **WARN** and decide whether it is intentional,
+such as a slide that shows an error on purpose. Terminal (`lang: "bash"`) examples are not run
+automatically, so check those by hand.
 
 ## Add a course
 
@@ -179,10 +228,12 @@ activity.html          Runs one block of the plan
 WRITING_STYLE.md       Writing rules for all student-facing text
 assets/core.js         Content registry, plan blocks, highlighter, timers
 assets/editor.js       Live Python editor (CodeMirror + Pyodide)
+assets/terminal.js     Practice terminal (pretend command line)
 assets/runner.js       Step-by-step block engine
 assets/planner.js      Session Builder logic
 assets/activities/     One file per block type
 assets/style.css       All styles
 content/courses.js     The list of courses and weeks
 content/<course>/      One file per week
+tools/check_week.py    Checks a week file (structure, code output, style)
 ```

@@ -74,8 +74,10 @@
   CTD.availableBlocks = (week) => {
     const ids = ["checkin"];
     ((week && week.slides) || []).forEach((sec) => ids.push("teach-" + sec.id));
-    ids.push("predict", "errorDetective", "aiReview", "bugClinic", "wrapup");
-    return ids.filter((id) => CTD.blockInfo(id, week));
+    ids.push("predict", "errorDetective", "aiReview", "standup", "bugClinic", "wrapup");
+    // Offer a block only when this week has content for it.
+    const needs = { predict: "predict", errorDetective: "errorDetective", aiReview: "aiReview", bugClinic: "bugClinic", standup: "standup" };
+    return ids.filter((id) => CTD.blockInfo(id, week) && (!needs[id] || (week && week[needs[id]])));
   };
 
   /* ---------------------------------------------------------------- */
@@ -183,17 +185,20 @@
     options.highlight array of 1-based lines to mark
     options.id        id for the <pre> (so lines can be marked later)
     options.label     small caption above the block
+    options.lang      "python" (default) is highlighted; anything else ("bash",
+                      "text", "json") is shown as plain text
     The source is kept on the <figure> so editor.js can turn the block into
     a live editor (see CTD.editButton).
   */
   CTD.code = (source, options) => {
-    const o = Object.assign({ numbers: true, highlight: [] }, options);
+    const o = Object.assign({ numbers: true, highlight: [], lang: "python" }, options);
+    const py = !o.lang || o.lang === "python";
     const lines = String(source).split("\n");
     const body = lines
       .map((l, i) => {
         const n = i + 1;
         const cls = "ln" + (o.highlight.includes(n) ? " is-marked" : "");
-        return '<span class="' + cls + '" data-line="' + n + '">' + (o.numbers ? '<span class="ln-no" aria-hidden="true">' + n + "</span>" : "") + '<span class="ln-src">' + (CTD.highlightLine(l) || " ") + "</span></span>";
+        return '<span class="' + cls + '" data-line="' + n + '">' + (o.numbers ? '<span class="ln-no" aria-hidden="true">' + n + "</span>" : "") + '<span class="ln-src">' + ((py ? CTD.highlightLine(l) : CTD.esc(l)) || " ") + "</span></span>";
       })
       .join("");
     return (
@@ -212,6 +217,16 @@
       .join("");
     return '<figure class="termwrap"><figcaption class="code-label"><span>' + o.label + '</span></figcaption><pre class="terminal"><code>' + body + "</code></pre></figure>";
   };
+
+  CTD.isPython = (lang) => !lang || lang === "python";
+  // True when the code can open in the live editor (Python, and not marked run: false).
+  CTD.isRunnable = (item) => CTD.isPython(item.lang) && item.run !== false;
+
+  // Shows data files (for example a CSV the code reads) as labeled blocks.
+  CTD.filesBlock = (files) =>
+    files && Object.keys(files).length
+      ? '<div class="files-block">' + Object.entries(files).map(([path, content]) => CTD.terminal(content.replace(/\n$/, ""), { label: 'File: <span class="file-name">' + CTD.esc(path) + "</span>" })).join("") + "</div>"
+      : "";
 
   CTD.markLines = (preId, lines) => {
     const pre = document.getElementById(preId);

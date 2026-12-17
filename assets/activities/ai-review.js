@@ -29,8 +29,8 @@ CTD.registerActivity("aiReview", {
             '<p class="eyebrow">' + CTD.esc(item.section) + "</p>" +
             '<h2 class="stage-title">' + CTD.esc(item.title) + "</h2>" +
             '<div class="request"><div class="code-label"><span>Someone asked an AI</span></div><p>"' + CTD.esc(item.request) + '"</p></div>' +
-            '<div data-step="1">' + CTD.code(item.code, { id: pre, label: "The code the AI wrote" }) + "</div>" +
-            '<div data-step="' + firstIssue + '">' + CTD.editButton(pre, "Test this code in the live editor", item.testInput) + "</div>" +
+            '<div data-step="1">' + CTD.code(item.code, { id: pre, lang: item.lang, label: "The code the AI wrote" }) + CTD.filesBlock(item.files) + "</div>" +
+            '<div data-step="' + firstIssue + '">' + (CTD.isRunnable(item) ? CTD.editButton(pre, "Test this code in the live editor", item.testInput, item.files) : "") + "</div>" +
           "</div>" +
           '<div class="split-side">' +
             '<div class="box reqs"><h3>What the assignment requires</h3><ul class="checklist">' + item.requirements.map((r) => "<li>" + r + "</li>").join("") + "</ul></div>" +

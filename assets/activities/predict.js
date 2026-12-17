@@ -23,22 +23,23 @@ CTD.registerActivity("predict", {
           '<div class="split-main">' +
             '<p class="eyebrow">' + CTD.esc(item.concept) + "</p>" +
             '<h2 class="stage-title">' + CTD.esc(item.title) + "</h2>" +
-            CTD.code(item.code, { id: pre, label: "Read the code. Do not run it yet." }) +
+            CTD.code(item.code, { id: pre, lang: item.lang, label: item.lang === "bash" ? "Read the commands. Do not run them yet." : "Read the code. Do not run it yet." }) +
+            CTD.filesBlock(item.files) +
             (item.input ? '<p class="input-note">When <code>input()</code> runs, the user types <kbd>' + CTD.esc(item.input) + "</kbd>.</p>" : "") +
           "</div>" +
           '<div class="split-side">' +
             '<div class="placeholder" data-step="1"><p>Write your prediction in the <strong>chat</strong>.</p></div>' +
-            '<div data-step="4">' + CTD.terminal(item.output, { label: "What Python prints" }) + "</div>" +
+            '<div data-step="4">' + CTD.terminal(item.output, { label: CTD.isPython(item.lang) ? "What Python prints" : "What the terminal shows" }) + "</div>" +
             '<div class="box answer" data-step="5"><h3>Why</h3><ul>' + item.explain.map((e) => "<li>" + e + "</li>").join("") + "</ul></div>" +
-            '<div data-step="5">' + CTD.editButton(pre, "Test a change in the live editor", item.input) + "</div>" +
+            (CTD.isRunnable(item) ? '<div data-step="5">' + CTD.editButton(pre, "Test a change in the live editor", item.input, item.files) + "</div>" : "") +
           "</div>" +
         "</div>",
       steps: [
-        { say: "Read the code quietly, and do not run it. What will it print, line by line?", timer: 45 },
+        { say: CTD.isPython(item.lang) ? "Read the code quietly, and do not run it. What will it print, line by line?" : "Read the commands quietly, and do not run them. What will the terminal show?", timer: 45 },
         { say: "Type your prediction in the chat, but <strong>do not press Enter yet</strong>." },
         { say: "3, 2, 1, <strong>send!</strong> Look through the chat. Do the predictions match?" },
         { say: "If your prediction is different from most, please explain first. What did you predict, and <strong>why</strong>?" },
-        { say: "This is what Python prints. Did anything surprise you?" },
+        { say: (CTD.isPython(item.lang) ? "This is what Python prints." : "This is what the terminal shows.") + " Did anything surprise you?" },
         { say: "Can someone explain the output in their own words? What would you change to test your idea?" }
       ]
     };

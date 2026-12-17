@@ -7,7 +7,7 @@
 
   An activity (see assets/activities/*.js) provides:
     items(week, ctx)     → list of things to work through (slides, snippets, ...)
-    render(item, ctx)    → { html, steps: [{ say, timer? }], mount?(stage), update?(step, stage), restart? }
+    render(item, ctx)    → { html, steps: [{ say, timer?, timerLabel? }], mount?(stage), update?(step, stage), restart? }
   Elements in `html` with data-step="N" stay hidden until step N.
 */
 (function () {
@@ -126,7 +126,7 @@
         "</div>";
 
       if (state.stepTimer) state.stepTimer.destroy();
-      state.stepTimer = step.timer ? CTD.countdown($("#step-timer"), step.timer, { label: "Think time" }) : null;
+      state.stepTimer = step.timer ? CTD.countdown($("#step-timer"), step.timer, { label: step.timerLabel || "Think time" }) : null;
 
       const on = (id, fn) => { const el = $(id); if (el) el.addEventListener("click", fn); };
       on("#prev", back);

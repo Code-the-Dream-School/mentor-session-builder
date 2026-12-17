@@ -9,8 +9,8 @@ CTD.registerActivity("errorDetective", {
     tips: [
       "Ask a volunteer to read the error message aloud, starting from the last line. Reading it aloud makes long error messages feel normal.",
       "Ask for the Why in students' own words. Repeating the error text back is not enough.",
-      "Case 2 has a misleading \"Did you mean\" suggestion, and Case 5 has a confusing message. They are there on purpose, so students practice staying calm when the error is not helpful.",
-      "The last case has no error at all, only wrong output. It leads well into print debugging.",
+      "Some cases have a misleading suggestion or a confusing message on purpose, so students practice staying calm when the error is not helpful.",
+      "Cases marked \"with no error message\" have wrong output instead of an error. They lead well into print debugging.",
       "At the fix step, open the code in the live editor and let students tell you what to change."
     ]
   },
@@ -24,13 +24,14 @@ CTD.registerActivity("errorDetective", {
           '<div class="split-main">' +
             '<p class="eyebrow">Case ' + (ctx.index + 1) + (silent ? ", with no error message" : "") + "</p>" +
             '<h2 class="stage-title">' + CTD.esc(item.title) + "</h2>" +
-            CTD.code(item.code, { id: pre, label: "The code" }) +
+            CTD.code(item.code, { id: pre, lang: item.lang, label: item.lang === "bash" ? "The commands" : "The code" }) +
+            CTD.filesBlock(item.files) +
             (item.input ? '<p class="input-note">The user typed <kbd>' + CTD.esc(item.input) + "</kbd>.</p>" : "") +
             '<div data-step="1">' +
               CTD.terminal(item.traceback, { label: silent ? "What it printed" : "The error message", emphasizeLast: !silent }) +
               (silent && item.expected ? '<p class="expected">' + CTD.esc(item.expected) + "</p>" : "") +
             "</div>" +
-            '<div data-step="4">' + CTD.editButton(pre, "Fix it in the live editor", item.input) + "</div>" +
+            (CTD.isRunnable(item) ? '<div data-step="4">' + CTD.editButton(pre, "Fix it in the live editor", item.input, item.files) + "</div>" : "") +
           "</div>" +
           '<div class="split-side">' +
             '<div class="clues" data-step="2">' +
@@ -38,7 +39,7 @@ CTD.registerActivity("errorDetective", {
               '<div class="clue"><span class="clue-k">What</span><span class="clue-q">' + (silent ? "What kind of problem?" : "Which error type?") + '</span><span class="clue-a" data-step="3">' + CTD.esc(item.what) + "</span></div>" +
               '<div class="clue"><span class="clue-k">Why</span><span class="clue-q">The cause, in your own words</span><span class="clue-a clue-why" data-step="4">' + item.why + "</span></div>" +
             "</div>" +
-            '<div data-step="5">' + CTD.code(item.fix, { label: "One way to fix it" }) + "</div>" +
+            '<div data-step="5">' + CTD.code(item.fix, { lang: item.lang, label: "One way to fix it" }) + "</div>" +
             '<div class="box answer" data-step="5"><h3>Remember</h3><p>' + item.takeaway + "</p></div>" +
           "</div>" +
         "</div>",

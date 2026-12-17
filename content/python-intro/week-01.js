@@ -45,21 +45,21 @@ CTD.registerWeek({
   ],
 
   // ------------------------------------------------------------------
-  // SUGGESTED PLANS (60 minutes). Block ids: checkin, teach-<section id>,
+  // SUGGESTED PLANS (60 minutes, in 5-minute steps). Block ids: checkin, teach-<section id>,
   // predict, errorDetective, aiReview, bugClinic, wrapup.
   // early = Wed/Thu, mid = Fri–Sun, late = Mon/Tue
   // ------------------------------------------------------------------
   plans: {
     early: [
-      ["checkin", 5], ["teach-basics", 12], ["predict", 8], ["teach-operators", 10],
-      ["teach-debugging", 8], ["errorDetective", 12], ["wrapup", 5]
+      ["checkin", 5], ["teach-basics", 10], ["predict", 10], ["teach-operators", 10],
+      ["teach-debugging", 10], ["errorDetective", 10], ["wrapup", 5]
     ],
     mid: [
-      ["checkin", 5], ["teach-operators", 10], ["teach-debugging", 8],
-      ["aiReview", 15], ["bugClinic", 17], ["wrapup", 5]
+      ["checkin", 5], ["teach-operators", 10], ["teach-debugging", 10],
+      ["aiReview", 15], ["bugClinic", 15], ["wrapup", 5]
     ],
     late: [
-      ["checkin", 5], ["teach-git", 8], ["bugClinic", 37], ["wrapup", 10]
+      ["checkin", 5], ["teach-git", 10], ["bugClinic", 35], ["wrapup", 10]
     ]
   },
 
@@ -416,6 +416,7 @@ CTD.registerWeek({
   // what:      the error type
   // why:       the cause, in plain language
   // fix:       corrected code
+  // fixInput:  answers for input() when checking the fix (tools/check_week.py)
   // silent:    true means no error message; the output is wrong
   // ------------------------------------------------------------------
   errorDetective: [
@@ -427,6 +428,7 @@ CTD.registerWeek({
       what: "SyntaxError",
       why: "The f-string never ends. There is no closing <code>\"</code> after the <code>!</code>, so Python cannot tell where the text stops. \"Unterminated\" means \"never ended.\"",
       fix: 'city = input("Where do you live? ")\nprint(f"Welcome to {city}!")',
+      fixInput: "Durham",
       takeaway: "A SyntaxError means Python could not read the code at all. Because of that, no lines ran, not even line 1."
     },
     {
@@ -438,6 +440,7 @@ CTD.registerWeek({
       what: "NameError",
       why: "The code does create <code>last</code>, but on line 3. Python runs from top to bottom, so <code>last</code> does not exist yet on line 2.",
       fix: 'first = input("First name? ")\nlast = input("Last name? ")\nprint(f"Nice to meet you, {first} {last}!")',
+      fixInput: "Ana\nLopez",
       takeaway: "Python suggests \"Did you mean: 'list'?\" That suggestion is a guess, and here it is wrong. The error type and line number are reliable, but the suggestions are sometimes wrong."
     },
     {
@@ -459,6 +462,7 @@ CTD.registerWeek({
       what: "ValueError",
       why: "The user typed <code>$12.99</code>. <code>float()</code> can convert <code>\"12.99\"</code>, but the <code>$</code> sign means the text is not a number.",
       fix: '# The code is correct. Type only the number when you run it:\n# Price? $12.99   (the $ is already in the question)\nprice = float(input("Price? $"))\nprint(f"With tax: ${price * 1.07:.2f}")',
+      fixInput: "12.99",
       takeaway: "The code was correct, and the input caused the error. The error message shows exactly what the user typed: <code>'$12.99'</code>. You will learn to handle bad input in Week 8."
     },
     {
@@ -480,6 +484,7 @@ CTD.registerWeek({
       what: "IndentationError",
       why: "Line 3 starts with two spaces. Spaces at the start of a line have a meaning in Python, so extra spaces cause an error.",
       fix: 'name = input("Name? ")\ngreeting = f"Hi, {name}!"\nprint(greeting)',
+      fixInput: "Sam",
       takeaway: "This error is easy to miss when you copy and paste code. Check the left edge of the line that the error points to."
     },
     {

@@ -13,7 +13,8 @@
     course: p.course || CTD.courses[0].id,
     week: parseInt(p.week || "1", 10),
     day: p.day || "wed",
-    plan: p.plan ? CTD.decodePlan(p.plan) : null,
+    // Older plan links may hold any number of minutes; round them to 5-minute steps.
+    plan: p.plan ? CTD.decodePlan(p.plan).map(([id, m]) => [id, Math.max(5, Math.round(m / 5) * 5)]) : null,
     data: null, // the loaded week
     open: null  // index of the block whose "How it runs" is open
   };
@@ -56,7 +57,6 @@
             course.weeks.map((wk) => '<option value="' + wk.week + '"' + (wk.week === state.week ? " selected" : "") + ">Week " + wk.week + ": " + esc(wk.title) + "</option>").join("") +
           "</select></label>" +
         "</div>" +
-        '<p class="hint">This is a pilot. Only Intro to Python, Week 1 is available so far.</p>' +
       "</section>" +
 
       '<section class="panel">' +
@@ -125,9 +125,9 @@
             options.map((o) => '<option value="' + o + '"' + (o === id ? " selected" : "") + ">" + esc(label(o)) + "</option>").join("") +
           '</select><span class="block-tag">' + (sectionList || esc(info.tagline)) + "</span></div>" +
           '<div class="mins" role="group" aria-label="Minutes for ' + esc(info.name) + '">' +
-            '<button type="button" class="mins-btn" data-i="' + i + '" data-d="-1" aria-label="One minute less">−</button>' +
+            '<button type="button" class="mins-btn" data-i="' + i + '" data-d="-5" aria-label="5 minutes less">−</button>' +
             '<span class="mins-val">' + min + "<small>min</small></span>" +
-            '<button type="button" class="mins-btn" data-i="' + i + '" data-d="1" aria-label="One minute more">+</button>' +
+            '<button type="button" class="mins-btn" data-i="' + i + '" data-d="5" aria-label="5 minutes more">+</button>' +
           "</div>" +
           '<div class="block-actions">' +
             '<button type="button" class="icon-btn" data-move="-1" data-i="' + i + '" aria-label="Move up"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
@@ -166,7 +166,7 @@
     $$(".swap").forEach((s) => s.addEventListener("change", () => { state.plan[+s.dataset.i][0] = s.value; render(); }));
     $$(".mins-btn").forEach((b) => b.addEventListener("click", () => {
       const blk = state.plan[+b.dataset.i];
-      blk[1] = Math.max(1, Math.min(60, blk[1] + +b.dataset.d));
+      blk[1] = Math.max(5, Math.min(60, blk[1] + +b.dataset.d));
       render();
     }));
     $$("[data-move]").forEach((b) => b.addEventListener("click", () => {
