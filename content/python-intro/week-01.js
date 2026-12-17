@@ -5,7 +5,7 @@
   To make a new week, copy this file, rename it (week-02.js, ...), change the
   content, and add the week to content/courses.js.
 
-  Rules for writing content (README.md has more detail):
+  Rules for writing content (MAINTAINING.md has more detail):
   - Follow WRITING_STYLE.md. Most students are adults, and many are English
     language learners: use complete sentences, literal language, and full
     verb forms ("do not", not "don't") in explanations.

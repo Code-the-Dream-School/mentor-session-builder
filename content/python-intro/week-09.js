@@ -2,7 +2,7 @@
   Python Intro — Week 9: External Libraries and APIs
   --------------------------------------------------
   Everything students see during this week's sessions lives in this file.
-  Rules for writing content are in week-01.js and README.md.
+  Rules for writing content are in week-01.js and MAINTAINING.md.
 
   Taught by the end of Week 9 (cumulative):
   Weeks 1–7: types, input()/print(), conversion, operators, f-strings, string

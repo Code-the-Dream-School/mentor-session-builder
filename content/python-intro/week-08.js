@@ -2,7 +2,7 @@
   Python Intro — Week 8: Errors and Debugging
   -------------------------------------------
   Everything students see during this week's sessions lives in this file.
-  Rules for writing content are in week-01.js and README.md.
+  Rules for writing content are in week-01.js and MAINTAINING.md.
 
   Taught by the end of Week 8 (cumulative):
   Weeks 1–7: types, input()/print(), conversion, operators, f-strings, string

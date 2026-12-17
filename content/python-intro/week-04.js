@@ -2,9 +2,9 @@
   Python Intro — Week 4: Data Structures and Loops
   ------------------------------------------------
   Everything students see during this week's sessions lives in this file.
-  See week-01.js and README.md for the rules for writing content.
+  See week-01.js and MAINTAINING.md for the rules for writing content.
 
-  Rules for writing content (README.md has more detail):
+  Rules for writing content (MAINTAINING.md has more detail):
   - Follow WRITING_STYLE.md. Most students are adults, and many are English
     language learners: use complete sentences, literal language, and full
     verb forms ("do not", not "don't") in explanations.
