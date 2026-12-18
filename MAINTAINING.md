@@ -20,11 +20,14 @@ These rules apply to every change.
    comment at the top.
 4. **Never invent output.** Run every snippet and paste the real output. Run `tools/check_week.py`
    before publishing.
-5. **No student roles or name-based features.** Group membership changes from week to week, and
+5. **Do not give away graded work.** Assignments open with graded "Read First" tasks, where
+   students explain and fix someone else's code. Session content may teach the same ideas, but
+   never with the same code, data, scenario, or answer.
+6. **No student roles or name-based features.** Group membership changes from week to week, and
    mentors often do not know their students yet.
-6. **Keep the design minimal.** Use white pages and plain text, with brand colors only for emphasis.
+7. **Keep the design minimal.** Use white pages and plain text, with brand colors only for emphasis.
    Accessibility (WCAG AA contrast) comes before the brand kit.
-7. **No build step.** The site is plain HTML, CSS, and JavaScript, so it runs on GitHub Pages and
+8. **No build step.** The site is plain HTML, CSS, and JavaScript, so it runs on GitHub Pages and
    straight from disk.
 
 ---

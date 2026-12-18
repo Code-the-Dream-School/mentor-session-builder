@@ -32,6 +32,19 @@
   NOT taught yet: list comprehensions, functions (def/return), try/except,
   sorted(), sum(), min(), max() (max() is not allowed in the assignment),
   nested loops as a topic, reading files.
+  Taught in the lessons and on the slides: two names for one list (aliasing)
+  and copying with [:] (Lesson 4.1 "Two Names for One List"), and that
+  dictionary keys are case-sensitive (Lesson 4.2).
+  The assignment now opens with two graded "Read First" tasks in
+  read_first.txt (predict, run, explain, and fix someone else's code):
+  Task A is roommate_list = my_list, then .append() changes both lists
+  (fixed with [:]); Task B is scores[name] with the key "Luis" and the
+  input "luis", which raises KeyError (fixed for lowercase and unknown
+  names), and asks why a dictionary is better than two parallel lists.
+  The lessons now teach both ideas before Read First, so the slides may teach
+  them too, but never with Read First's code, data, or scenario: no
+  roommate or my_list examples, no "Luis"/"luis" lookups, and no
+  name-to-score lookup scenarios.
 */
 CTD.registerWeek({
   course: "python-intro",
@@ -42,6 +55,7 @@ CTD.registerWeek({
   objectives: [
     "Create and change lists and tuples, and explain why mutability matters",
     "Create and use dictionaries and sets, and choose the right structure for a problem",
+    "Predict what happens when two variables refer to the same list, and read a KeyError message",
     "Write for loops and while loops, and use break and continue",
     "Loop over a list of dictionaries to read and display structured data"
   ],
@@ -49,6 +63,7 @@ CTD.registerWeek({
   beforeNextSession: [
     "Merge last week's pull request if it was successful, and run git pull origin main.",
     "Create an assignment-4 branch and a week-4/assignment-4/ folder.",
+    "Start with the two Read First tasks. Write your predictions, the real output, your explanations, and your fixes in read_first.txt.",
     "Finish the three warmups and the Student Roster Analyzer in that folder.",
     "Add, commit, and push your work, and open a pull request from assignment-4 into main on your own fork.",
     "Record your 3 to 5 minute video reflection.",
@@ -126,6 +141,17 @@ CTD.registerWeek({
           answer: "<code>months[2:4]</code> works. \"Mar\" is at index 2, and the slice stops before index 4."
         },
         {
+          title: "Two names for one list",
+          points: [
+            "<code>party_mix = playlist</code> does <strong>not</strong> copy the list. It gives the same list a second name.",
+            "Both names refer to one list. A change through either name, such as <code>append()</code>, shows up in both.",
+            "To get a separate list, make a real copy with a slice: <code>party_mix = playlist[:]</code>."
+          ],
+          code: 'playlist = ["Intro", "Sunrise"]\nparty_mix = playlist\nparty_mix.append("Thunder")\nprint(playlist)\nprint(party_mix)',
+          ask: "Run the code. Both lists have three songs. Change line 2 so that <code>playlist</code> keeps only two songs.",
+          answer: "Write <code>party_mix = playlist[:]</code>. The slice makes a new list, so <code>append()</code> changes only <code>party_mix</code>, and <code>playlist</code> prints <code>['Intro', 'Sunrise']</code>."
+        },
+        {
           title: "Tuples",
           points: [
             "A <strong>tuple</strong> is an ordered collection, like a list. You write it with parentheses: <code>( )</code>.",
@@ -159,9 +185,9 @@ CTD.registerWeek({
           title: "Missing keys and get()",
           points: [
             "If you use <code>[ ]</code> with a key that does not exist, Python raises a <code>KeyError</code>.",
+            "Keys must match exactly, including capital letters. <code>\"Sun\"</code> and <code>\"sun\"</code> are two different keys.",
             "<code>.get(key)</code> returns <code>None</code> when the key is missing, and it does not raise an error.",
-            "<code>.get(key, default)</code> returns your default value when the key is missing.",
-            "Keys are case-sensitive: <code>\"Sun\"</code> and <code>\"sun\"</code> are different keys."
+            "<code>.get(key, default)</code> returns your default value when the key is missing."
           ],
           code: 'hours = {"Mon": "9-5", "Tue": "9-5", "Sat": "10-2"}\nprint(hours.get("Sat"))\nprint(hours.get("Sun"))\nprint(hours.get("Sun", "Closed"))\nprint(hours["Sun"])',
           ask: "Run the code. Which line raises an error, and what does the last line of the error message say?",
@@ -205,8 +231,8 @@ CTD.registerWeek({
               ["Set <code>{ }</code>", "No", "Yes", "No", "You need unique items or want to compare groups"]
             ]
           },
-          ask: "You want to store each student's name and their score, and look up a score by name. Which structure fits best?",
-          answer: "A dictionary fits best. The name is the key, and the score is the value, so <code>scores[\"Amara\"]</code> gives Amara's score."
+          ask: "Two friends each have a list of the countries they visited. You want to find the countries that they both visited. Which structure fits best?",
+          answer: "A set fits best. Change each list into a set, and then <code>intersection()</code> gives the countries that are in both sets. A set also removes any country that appears twice."
         }
       ]
     },
@@ -351,12 +377,14 @@ CTD.registerWeek({
         {
           title: "Core Data Structures",
           points: [
-            "This week, you write <strong>four separate files</strong> in your <code>week-4/assignment-4/</code> folder.",
+            "This week, you write <strong>four separate Python files</strong> and one text file in your <code>week-4/assignment-4/</code> folder.",
+            "Start with the two Read First tasks. You read someone else's code, predict what it prints, run it, explain the result, and fix it. Your explanations and fixes are graded, and your predictions are not.",
             "Run each file in the terminal with <code>python warmup1.py</code> (or <code>python3</code>), and run it again after each change."
           ],
           table: {
             head: ["File", "What it does"],
             rows: [
+              ["<code>read_first.txt</code>", "Your answers to Read First Task A and Task B: predictions, real output, explanations, and fixes"],
               ["<code>warmup1.py</code>", "A list of 8 numbers: the first item, the last item with a negative index, the middle four items, and the list in reverse. No loops."],
               ["<code>warmup2.py</code>", "A student dictionary with <code>name</code>, <code>grade</code>, and <code>subjects</code> (a list). Print each pair with <code>.items()</code>, add <code>\"graduated\": False</code>, and print the dictionary again."],
               ["<code>warmup3.py</code>", "Two lists of programming languages, converted to sets. Print the union, the intersection, and the difference."],
@@ -508,14 +536,14 @@ CTD.registerWeek({
       takeaway: "The last index is always one less than the length. The simplest way to get the last item is <code>colors[-1]</code>."
     },
     {
-      title: "Capital letters count",
-      code: 'contact = {"name": "Lena", "phone": "555-0102"}\nprint("Name:", contact["name"])\nprint("Phone:", contact["Phone"])',
-      traceback: 'Traceback (most recent call last):\n  File "main.py", line 3, in <module>\n    print("Phone:", contact["Phone"])\n                    ~~~~~~~^^^^^^^^^\nKeyError: \'Phone\'',
+      title: "A different name for the key",
+      code: 'contact = {"name": "Lena", "phone": "555-0102"}\nprint("Name:", contact["name"])\nprint("Phone:", contact["phone_number"])',
+      traceback: 'Traceback (most recent call last):\n  File "main.py", line 3, in <module>\n    print("Phone:", contact["phone_number"])\n                    ~~~~~~~^^^^^^^^^^^^^^^^\nKeyError: \'phone_number\'',
       where: 3,
       what: "KeyError",
-      why: "The dictionary has the key <code>\"phone\"</code> with a lowercase p. Line 3 asks for <code>\"Phone\"</code> with a capital P, and that key does not exist.",
+      why: "The dictionary stores the phone number under the key <code>\"phone\"</code>. Line 3 asks for <code>\"phone_number\"</code>, and the dictionary has no key with that name.",
       fix: 'contact = {"name": "Lena", "phone": "555-0102"}\nprint("Name:", contact["name"])\nprint("Phone:", contact["phone"])',
-      takeaway: "A <code>KeyError</code> message shows only the key that Python could not find. Compare it, letter by letter, with the keys in the dictionary."
+      takeaway: "When you are not sure which keys a dictionary has, print them with a debug line: <code>print(\"DEBUG\", contact.keys())</code>. Then use the exact key name."
     },
     {
       title: "Moving a fixed point",
@@ -548,16 +576,14 @@ CTD.registerWeek({
       takeaway: "Use <code>set()</code> to make an empty set. When an error message names an unexpected type, such as <code>'dict'</code>, look at the line where you created the variable."
     },
     {
-      title: "Remove what?",
-      code: 'cart = ["Milk", "Bread", "Eggs"]\nitem = input("Item to remove: ")\ncart.remove(item)\nprint(cart)',
-      input: "milk",
-      traceback: 'Traceback (most recent call last):\n  File "main.py", line 3, in <module>\n    cart.remove(item)\nValueError: list.remove(x): x not in list',
+      title: "Remove the first item",
+      code: 'cart = ["Milk", "Bread", "Eggs"]\n# Remove the first item in the cart\ncart.remove(0)\nprint(cart)',
+      traceback: 'Traceback (most recent call last):\n  File "main.py", line 3, in <module>\n    cart.remove(0)\nValueError: list.remove(x): x not in list',
       where: 3,
       what: "ValueError",
-      why: "The user typed <code>milk</code> with a lowercase m, but the list has <code>\"Milk\"</code>. <code>.remove()</code> needs an exact match. In the message, <code>x</code> means \"the item you asked to remove.\"",
-      fix: 'cart = ["Milk", "Bread", "Eggs"]\nitem = input("Item to remove: ").title()\nif item in cart:\n    cart.remove(item)\nprint(cart)',
-      fixInput: "milk",
-      takeaway: "Clean the input so it matches your data, and check with <code>in</code> before you call <code>.remove()</code>. The message does not show the item, so print it with a debug line if you are not sure."
+      why: "This message is confusing, because the list is not empty. <code>.remove()</code> looks for a <strong>value</strong>, not an index. Python searched the list for the number <code>0</code> and did not find it. In the message, <code>x</code> means \"the value you asked to remove.\"",
+      fix: 'cart = ["Milk", "Bread", "Eggs"]\n# Remove the first item in the cart\ncart.remove(cart[0])\nprint(cart)',
+      takeaway: "Give <code>.remove()</code> the item itself, such as <code>\"Milk\"</code> or <code>cart[0]</code>. Use an index only inside square brackets."
     },
     {
       title: "The wrong winner",
@@ -696,12 +722,14 @@ CTD.registerWeek({
   // ------------------------------------------------------------------
   bugClinic: {
     commonProblems: [
+      { q: "In <code>read_first.txt</code>, did you explain <em>why</em> the code prints what it prints, and not only <em>what</em> it prints? Your predictions are not graded.", tag: "Read First" },
+      { q: "Did you test your Read First fixes? Run each fixed program again and check the output.", tag: "Read First" },
       { q: "In your top-scorer loop, do you update the best score <em>and</em> the best name inside the same <code>if</code> block?", tag: "Top scorer" },
       { q: "Did you create the best score and the best name <em>before</em> the loop, and not inside it?", tag: "Top scorer" },
       { q: "Are you using <code>max()</code> or <code>sum()</code> in the mini-project? The assignment asks for a loop instead.", tag: "Mini-project" },
       { q: "Do your high scorers use <code>&gt; 75</code>? \"Above 75\" does not include 75.", tag: "Mini-project" },
       { q: "Did you make an empty set with <code>set()</code>? Empty braces <code>{}</code> make a dictionary.", tag: "AttributeError" },
-      { q: "Does a <code>KeyError</code> name a key? Compare its spelling and capital letters with the keys in your dictionary.", tag: "KeyError" },
+      { q: "Do you see a <code>KeyError</code>? Print the dictionary's keys with a debug line, and compare them with the key in the message.", tag: "KeyError" },
       { q: "Does the error say \"list indices must be integers\"? Choose a dictionary from the list first, such as <code>students[0][\"name\"]</code>.", tag: "TypeError" },
       { q: "Is your index one too high? The last index is <code>len(items) - 1</code>, or simply <code>-1</code>.", tag: "IndexError" },
       { q: "Does your middle slice have exactly four items? The end index of a slice is not included.", tag: "Warmup 1" },
@@ -709,7 +737,8 @@ CTD.registerWeek({
     ],
     submitChecklist: [
       "Your local main is up to date (git pull origin main), and you created the assignment-4 branch from it.",
-      "The four files are in week-4/assignment-4/: warmup1.py, warmup2.py, warmup3.py, and mini_project.py.",
+      "The five files are in week-4/assignment-4/: read_first.txt, warmup1.py, warmup2.py, warmup3.py, and mini_project.py.",
+      "read_first.txt answers every question in Task A and Task B: the prediction, the real output, your explanations, and your fixes.",
       "Warmup 1 has 8 numbers and no loops. It prints the first item, the last item with a negative index, the middle four items, and the reversed list.",
       "Warmup 2 has the keys name, grade, and subjects (a list). It prints each pair with .items() in a for loop, adds \"graduated\": False, and prints the dictionary again.",
       "Warmup 3 turns two lists into sets and prints the union, the intersection, and the difference (first set minus second set).",

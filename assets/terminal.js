@@ -260,7 +260,8 @@
       const name = words[0], args = words.slice(1);
       const fn = commands[name];
       let res;
-      if (!fn) res = { err: name + ": command not found" };
+      // Same wording as zsh, the default shell on macOS (the prompt and paths imitate a Mac).
+      if (!fn) res = { err: "zsh: command not found: " + name };
       else res = fn(args);
       if (res && res.async) {
         busy = true;

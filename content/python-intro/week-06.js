@@ -25,13 +25,19 @@
   for/while loops, range(), break/continue, enumerate(), lists of dictionaries.
   Week 5: counter/accumulator/search patterns, nested loops, list
   comprehensions, linear and binary search, selection sort and bubble sort,
-  sum(), min(), max(), sorted().
+  sum(), min(), max(), sorted(), tracing a loop with a trace table, silent
+  loop bugs (off-by-one, changing a list while looping over it).
   Week 6: def, calling functions, parameters and arguments, return, None,
   default parameter values, keyword arguments (used in the assignment),
   local and global scope, the global keyword (shown, then discouraged),
-  refactoring, docstrings, help(), main(), if __name__ == "__main__":.
+  refactoring, docstrings, help(), main(), if __name__ == "__main__":,
+  assert statements that test a function, and reading an AssertionError.
   NOT taught yet: try/except, file I/O (open, with), import of modules,
-  *args/**kwargs, lambda, classes.
+  *args/**kwargs, lambda, classes, pytest (Week 8).
+  Read First (graded, read_first.txt): Task A is an average() function that
+  prints instead of returning, tested with assert; Task B is a level_up(level)
+  function that changes only its local parameter. Do not reuse that code,
+  data, or scenario anywhere in this file.
 */
 CTD.registerWeek({
   course: "python-intro",
@@ -41,7 +47,8 @@ CTD.registerWeek({
 
   objectives: [
     "Define a function with parameters, default values, and a return value",
-    "Explain the difference between return and print()",
+    "Explain the difference between return and print(), and recognize a function that prints a value instead of returning it",
+    "Write assert statements that test your own functions, and fix the function when a test fails",
     "Explain the difference between local and global variables, and find scope bugs",
     "Refactor a script into named functions and explain why the result is easier to read and reuse"
   ],
@@ -49,7 +56,8 @@ CTD.registerWeek({
   beforeNextSession: [
     "Make sure your main branch is up to date: merge last week's pull request, and then run git pull origin main.",
     "Create an assignment-6 branch, and do your work in a week-6/assignment-6/ folder.",
-    "Finish the four warmups (warmup1.py to warmup4.py) and the refactored mini_project.py.",
+    "Write your Read First answers in read_first.txt. Explain why each bug happens, paste the last line of the error message, and write your fixes.",
+    "Finish the three warmups (warmup1.py to warmup3.py) and the refactored mini_project.py. Warmup 3 needs at least four assert tests.",
     "Record your 3 to 5 minute video reflection.",
     "Submit both links in CTD Learns: your pull request (URL1) and your video (URL2).",
     "If you are stuck, post your error message in your class discussion channel on Slack."
@@ -63,7 +71,7 @@ CTD.registerWeek({
   plans: {
     early: [
       ["checkin", 5], ["teach-define", 10], ["teach-return", 10], ["predict", 10],
-      ["teach-scope", 10], ["errorDetective", 10], ["wrapup", 5]
+      ["teach-testing", 10], ["errorDetective", 10], ["wrapup", 5]
     ],
     mid: [
       ["checkin", 5], ["teach-scope", 10], ["teach-refactor", 10],
@@ -172,12 +180,53 @@ CTD.registerWeek({
           points: [
             "A function can return a boolean. Names that start with <code>is_</code> or <code>has_</code> show that the function returns True or False.",
             "Call the function inside an <code>if</code> statement to make a decision.",
-            "Warmup 4 uses this pattern."
+            "Warmup 3 uses this pattern."
           ],
           code: 'def is_long_enough(password):\n    return len(password) >= 8\n\nattempt = input("Choose a password: ")\nif is_long_enough(attempt):\n    print("Password saved.")\nelse:\n    print("Use at least 8 characters.")',
           inputs: "sunflower",
           ask: "Line 2 has no <code>if</code> statement. How does the function return True or False?",
           answer: "The comparison <code>len(password) &gt;= 8</code> is already True or False. The <code>return</code> statement sends that value back."
+        }
+      ]
+    },
+    {
+      id: "testing",
+      title: "Testing functions with assert",
+      slides: [
+        {
+          title: "Checking a function with assert",
+          points: [
+            "An <code>assert</code> statement checks a condition. If the condition is True, nothing happens, and the program continues.",
+            "If the condition is False, Python stops the program and raises an <code>AssertionError</code>.",
+            "Each <code>assert</code> line is a small <strong>test</strong>. It calls the function with a value that you choose and compares the result with the answer that you expect.",
+            "Calculate each expected value by hand before you write the test."
+          ],
+          code: 'def to_minutes(hours, minutes):\n    return hours * 60 + minutes\n\nassert to_minutes(1, 30) == 90\nassert to_minutes(0, 45) == 45\nassert to_minutes(2, 0) == 120\nprint("All checks passed.")',
+          ask: "Add the test <code>assert to_minutes(3, 15) == 195</code> before the last line. What do you expect to happen? Then change 195 to 200 and run the code again.",
+          answer: "With 195, the test passes, and the program prints \"All checks passed.\" With 200, the test fails. Python raises an <code>AssertionError</code> on that line, and the last line never runs."
+        },
+        {
+          title: "When a test fails",
+          points: [
+            "The traceback shows the line of the test that failed.",
+            "The program stops at the first failed test, so the tests after it do not run.",
+            "Choose test values that a wrong function would get wrong. Values at an <strong>edge</strong>, such as exactly 100, often find bugs."
+          ],
+          code: 'def sale_price(price):\n    # 10% off for orders of $100 or more\n    if price > 100:\n        return price * 0.9\n    return price\n\nassert sale_price(50) == 50\nassert sale_price(200) == 180.0\nassert sale_price(100) == 90.0\nprint("All checks passed.")',
+          ask: "Run the code. Which test fails? Why did the first two tests pass, even though the function has a bug?",
+          answer: "The test on line 9 fails, because <code>sale_price(100)</code> returns 100. The comment says $100 or more, but line 3 uses <code>&gt;</code>. The values 50 and 200 are far from the edge, so the bug does not change their results."
+        },
+        {
+          title: "Fix the function, not the test",
+          points: [
+            "A failing test means that the function or the test has a mistake. First, check the expected value by hand.",
+            "If the expected value is correct, fix the function. Do not change the expected value only to make the test pass.",
+            "For a function that returns True or False, compare the result with True or False: <code>assert is_even(4) == True</code>.",
+            "Put your tests above the code that asks for <code>input()</code>. Then the tests run first, every time you run the file."
+          ],
+          code: 'def sale_price(price):\n    # 10% off for orders of $100 or more\n    if price > 100:\n        return price * 0.9\n    return price\n\nassert sale_price(50) == 50\nassert sale_price(200) == 180.0\nassert sale_price(100) == 90.0\nprint("All checks passed.")',
+          ask: "A classmate changes line 9 to <code>assert sale_price(100) == 100</code>. Now every test passes. What is wrong with this change, and what is the correct fix?",
+          answer: "The test now agrees with the bug. An order of $100 should get 10% off, so 90.0 is the correct expected value. The correct fix is to change line 3 to <code>if price &gt;= 100:</code>. Then all three tests pass."
         }
       ]
     },
@@ -212,11 +261,11 @@ CTD.registerWeek({
           points: [
             "When you pass a variable to a function, the parameter gets the same value.",
             "If the function assigns a new value to the parameter, only the local variable changes.",
-            "To keep the result, store the return value: <code>savings = add_paycheck(savings)</code>."
+            "To keep the result, store the return value: <code>city = tidy(city)</code>."
           ],
-          code: 'savings = 200\n\ndef add_paycheck(amount):\n    amount = amount + 500\n    return amount\n\nadd_paycheck(savings)\nprint(savings)\n\nsavings = add_paycheck(savings)\nprint(savings)',
-          ask: "Lines 7 and 10 call the same function. Why does only line 10 change <code>savings</code>?",
-          answer: "Line 7 ignores the return value, so the result is lost. Line 10 stores the return value in <code>savings</code>."
+          code: 'def tidy(text):\n    text = text.strip().title()\n    return text\n\ncity = "  san jose "\ntidy(city)\nprint(f"[{city}]")\n\ncity = tidy(city)\nprint(f"[{city}]")',
+          ask: "Lines 6 and 9 call the same function. Why does only line 9 change <code>city</code>?",
+          answer: "Line 6 does not use the return value, so the result is lost. Line 9 stores the return value in <code>city</code>. The square brackets in the output show where the extra spaces are."
         },
         {
           title: "Lists can change inside a function",
@@ -290,20 +339,21 @@ CTD.registerWeek({
         {
           title: "Assignment 6 at a glance",
           points: [
-            "Save each part as a separate file in your <code>week-6/assignment-6/</code> folder."
+            "Save each part as a separate file in your <code>week-6/assignment-6/</code> folder.",
+            "Start with Read First. You read two functions that someone else wrote, you find why each one gives a wrong result, and you write your first test."
           ],
           table: {
             head: ["File", "What it does"],
             rows: [
+              ["<code>read_first.txt</code>", "Your Read First answers: predictions, real output, explanations, a test, and fixes for two functions"],
               ["<code>warmup1.py</code>", "<code>greet(name, greeting=\"Hello\")</code>, called three ways. The third call uses a keyword argument."],
               ["<code>warmup2.py</code>", "Two temperature functions that <strong>return</strong> their results. Print the results with one decimal place."],
-              ["<code>warmup3.py</code>", "Show a <code>NameError</code> from a local variable in a comment. Then fix it with <code>return</code>."],
-              ["<code>warmup4.py</code>", "<code>is_valid_score(score)</code> returns True for 0 to 100, including 0 and 100."],
+              ["<code>warmup3.py</code>", "<code>is_valid_score(score)</code> returns True for 0 to 100, including 0 and 100. At least four <code>assert</code> tests come before the <code>input()</code> line."],
               ["<code>mini_project.py</code>", "Your Week 5 Number Cruncher, refactored into six functions"]
             ]
           },
-          ask: "Warmup 3 asks you to show a NameError. Should your final file still raise that error when it runs?",
-          answer: "No. Paste the error message into a comment, and then remove the line or turn it into a comment. The submitted file must run without an error."
+          ask: "In Warmup 3, which four values must your <code>assert</code> tests check?",
+          answer: "Test the edge values 0 and 100, which are valid, and one value just outside each edge, such as -1 and 101, which are not valid. If a test fails, fix your function, not the test."
         },
         {
           title: "Refactor the Number Cruncher",
@@ -330,7 +380,7 @@ CTD.registerWeek({
           steps: [
             "Merge last week's pull request if it was successful. Then run <code>git checkout main</code> and <code>git pull origin main</code>.",
             "Run <code>git checkout -b assignment-6</code> to create your branch.",
-            "Create the <code>week-6/assignment-6/</code> folder and save your five files there.",
+            "Create the <code>week-6/assignment-6/</code> folder and save your five files there: <code>read_first.txt</code>, <code>warmup1.py</code>, <code>warmup2.py</code>, <code>warmup3.py</code>, and <code>mini_project.py</code>.",
             "Run <code>git add .</code>, <code>git commit -m \"your message\"</code>, and <code>git push origin assignment-6</code>.",
             "On GitHub, open a pull request from <code>assignment-6</code> into <code>main</code> on your own fork.",
             "Submit the pull request link (URL1) and your video link (URL2) in CTD Learns."
@@ -361,14 +411,14 @@ CTD.registerWeek({
       ]
     },
     {
-      title: "The shopping trip",
+      title: "The loud greeting",
       concept: "Reassigning a parameter",
-      code: 'balance = 100\n\ndef spend(balance, cost):\n    balance = balance - cost\n    return balance\n\nspend(balance, 30)\nprint(balance)',
-      output: "100",
+      code: 'def shout(word):\n    word = word.upper() + "!"\n    return word\n\ngreeting = "hello"\nshout(greeting)\nprint(greeting)',
+      output: "hello",
       explain: [
-        "Inside the function, <code>balance</code> is a local variable. Line 4 changes only the local variable.",
-        "The function returns <code>70</code>, but line 7 does not store the return value.",
-        "The global <code>balance</code> is still <code>100</code>. To keep the result, write <code>balance = spend(balance, 30)</code>."
+        "Inside the function, <code>word</code> is a local variable. Line 2 changes only the local variable.",
+        "The function returns <code>\"HELLO!\"</code>, but line 6 does not store the return value.",
+        "The variable <code>greeting</code> is still <code>\"hello\"</code>. To keep the result, write <code>greeting = shout(greeting)</code>."
       ]
     },
     {
@@ -412,7 +462,7 @@ CTD.registerWeek({
       explain: [
         "The parameter <code>cart</code> and the variable <code>my_cart</code> are two names for the <strong>same</strong> list.",
         "<code>.append()</code> changes that list, so the change is visible outside the function.",
-        "Compare this with \"The shopping trip\". Assigning a new value to a parameter changes only the local variable, but a list method changes the original list."
+        "Compare this with \"The loud greeting\". Assigning a new value to a parameter changes only the local variable, but a list method changes the original list."
       ]
     },
     {
@@ -460,15 +510,15 @@ CTD.registerWeek({
       takeaway: "The message names the missing parameter. Compare the call with the <code>def</code> line and count the arguments."
     },
     {
-      title: "The average that is not there",
+      title: "The missing share",
       silent: true,
-      code: 'def average(scores):\n    total = 0\n    for s in scores:\n        total += s\n    avg = total / len(scores)\n\nprint(f"Average: {average([80, 90, 100])}")',
-      traceback: 'Average: None',
-      expected: "The average of 80, 90, and 100 is 90.0.",
-      where: 5,
+      code: 'def split_bill(total, people):\n    share = total / people\n\nprint(f"Each person pays: {split_bill(60, 4)}")',
+      traceback: 'Each person pays: None',
+      expected: "A bill of 60 split between 4 people is 15.0 for each person.",
+      where: 2,
       what: "No error, but the answer is wrong",
-      why: "Line 5 calculates the average and stores it in a local variable, but the function never returns it. A function with no <code>return</code> statement returns <code>None</code>.",
-      fix: 'def average(scores):\n    total = 0\n    for s in scores:\n        total += s\n    return total / len(scores)\n\nprint(f"Average: {average([80, 90, 100])}")',
+      why: "Line 2 calculates the share and stores it in a local variable, but the function never returns it. A function with no <code>return</code> statement returns <code>None</code>.",
+      fix: 'def split_bill(total, people):\n    return total / people\n\nprint(f"Each person pays: {split_bill(60, 4)}")',
       takeaway: "When you see <code>None</code> where you expected a value, check the function for a missing <code>return</code>."
     },
     {
@@ -504,13 +554,13 @@ CTD.registerWeek({
       takeaway: "When you change the order of parameters, also change the order of the arguments in every call."
     },
     {
-      title: "Counting visits",
-      code: 'visits = 0\n\ndef record_visit():\n    visits = visits + 1\n\nrecord_visit()\nprint(visits)',
-      traceback: 'Traceback (most recent call last):\n  File "main.py", line 6, in <module>\n    record_visit()\n  File "main.py", line 4, in record_visit\n    visits = visits + 1\n             ^^^^^^\nUnboundLocalError: cannot access local variable \'visits\' where it is not associated with a value',
+      title: "Selling from stock",
+      code: 'stock = 12\n\ndef sell(quantity):\n    stock = stock - quantity\n\nsell(3)\nprint(stock)',
+      traceback: 'Traceback (most recent call last):\n  File "main.py", line 6, in <module>\n    sell(3)\n  File "main.py", line 4, in sell\n    stock = stock - quantity\n            ^^^^^\nUnboundLocalError: cannot access local variable \'stock\' where it is not associated with a value',
       where: 4,
       what: "UnboundLocalError",
-      why: "This message is confusing. Line 4 assigns to <code>visits</code>, so Python treats <code>visits</code> as a local variable for the whole function. The local variable has no value yet when Python reads it on the right side of <code>=</code>.",
-      fix: 'def record_visit(visits):\n    return visits + 1\n\nvisits = 0\nvisits = record_visit(visits)\nprint(visits)',
+      why: "This message is confusing. Line 4 assigns to <code>stock</code>, so Python treats <code>stock</code> as a local variable for the whole function. The local variable has no value yet when Python reads it on the right side of <code>=</code>.",
+      fix: 'def sell(stock, quantity):\n    return stock - quantity\n\nstock = 12\nstock = sell(stock, 3)\nprint(stock)',
       takeaway: "Do not use <code>global</code> to fix this. Pass the value in as an argument, return the new value, and store it."
     }
   ],
@@ -590,15 +640,15 @@ CTD.registerWeek({
     },
     {
       title: "The score checker",
-      section: "Assignment Warmup 4",
-      request: "Write a Python function is_valid_score that checks if a score is valid, and ask the user for a score.",
+      section: "Assignment Warmup 3",
+      request: "Write a Python function is_valid_score that checks if a score is valid, add some assert tests, and ask the user for a score.",
       requirements: [
         "<code>is_valid_score(score)</code> returns True for a whole number from 0 to 100, <strong>including</strong> 0 and 100",
-        "The input is converted with <code>int()</code> before the check",
-        "The function is called inside an <code>if</code> statement",
+        "At least four <code>assert</code> tests come before the <code>input()</code> line. They test 0 and 100 and one value just outside each edge.",
+        "The input is converted with <code>int()</code> and checked by the function inside an <code>if</code> statement",
         "It prints exactly <code>Valid score.</code> or <code>Invalid score — must be between 0 and 100.</code>"
       ],
-      code: 'def is_valid_score(score):\n    if score > 0 and score < 100:\n        return True\n    else:\n        return False\n\nscore = int(input("Enter a score: "))\nif is_valid_score(score):\n    print("Valid score.")\nelse:\n    print("Invalid score.")',
+      code: 'def is_valid_score(score):\n    if score > 0 and score < 100:\n        return True\n    else:\n        return False\n\nassert is_valid_score(50) == True\nassert is_valid_score(150) == False\n\nscore = int(input("Enter a score: "))\nif is_valid_score(score):\n    print("Valid score.")\nelse:\n    print("Invalid score.")',
       testInput: "100",
       sampleInput: "100",
       sampleOutput: "Enter a score: 100\nInvalid score.",
@@ -606,20 +656,25 @@ CTD.registerWeek({
         {
           lines: [2],
           title: "0 and 100 are rejected",
-          detail: "<code>&gt;</code> and <code>&lt;</code> leave out the end values, so a perfect score of 100 is \"invalid\". Use <code>score &gt;= 0 and score &lt;= 100</code>. Always test the edge values 0 and 100."
+          detail: "<code>&gt;</code> and <code>&lt;</code> leave out the end values, so a perfect score of 100 is \"invalid\". Use <code>score &gt;= 0 and score &lt;= 100</code>."
         },
         {
-          lines: [11],
+          lines: [7, 8],
+          title: "The tests do not check the edges",
+          detail: "There are only two tests, and 50 and 150 are far from the edges, so both tests pass even though the function has a bug. Test 0, 100, -1, and 101. The test <code>assert is_valid_score(100) == True</code> would fail and show the bug."
+        },
+        {
+          lines: [14],
           title: "The invalid message is different",
           detail: "The assignment gives the exact message: <code>Invalid score — must be between 0 and 100.</code>"
         }
       ],
       strengths: [
-        "The function returns True or False instead of printing.",
-        "It converts the input with <code>int()</code> before the check.",
+        "The function returns True or False instead of printing, so it can be tested with <code>assert</code>.",
+        "The tests come before the <code>input()</code> line, so they run first.",
         "It calls the function inside an <code>if</code> statement, as the assignment asks."
       ],
-      followUp: "The AI tested its code with 50, and it worked. Which three test values would you try, and why?"
+      followUp: "Every test passes, but the function has a bug. What does that tell you about the tests? Which four values would you test, and why?"
     }
   ],
 
@@ -628,6 +683,8 @@ CTD.registerWeek({
   // ------------------------------------------------------------------
   bugClinic: {
     commonProblems: [
+      { q: "Did you explain <em>why</em> each bug happens, and not only <em>what</em> the output was? Your predictions are not graded. Your explanations, your test, and your fixes are graded.", tag: "Read First" },
+      { q: "Did a test fail, and did you change the expected value so that it passes? Check the expected value by hand. If it is correct, fix the function, not the test.", tag: "assert" },
       { q: "Does a variable show <code>None</code>? Check whether the function uses <code>print()</code> where it should use <code>return</code>.", tag: "return vs print" },
       { q: "Does every path through your function reach a <code>return</code> statement?", tag: "None" },
       { q: "Did you store the return value? <code>total = add(total, 5)</code> keeps the result, and <code>add(total, 5)</code> loses it.", tag: "Scope" },
@@ -636,14 +693,17 @@ CTD.registerWeek({
       { q: "Does <code>search()</code> only return the index? The \"Found\" or \"Not found\" message belongs in <code>main()</code>.", tag: "Mini-project" },
       { q: "Is there any code outside your functions, except the <code>numbers</code> list and the call to <code>main()</code>?", tag: "Mini-project" },
       { q: "Does your third <code>greet()</code> call use a keyword argument, such as <code>greeting=\"Hi\"</code>?", tag: "Warmup 1" },
-      { q: "Does <code>is_valid_score()</code> accept 0 and 100? Test both edge values.", tag: "Warmup 4" },
+      { q: "Does <code>is_valid_score()</code> accept 0 and 100? Do your four <code>assert</code> tests check 0, 100, and one value just outside each edge, such as -1 and 101?", tag: "Warmup 3" },
+      { q: "Do your <code>assert</code> tests come <em>before</em> the <code>input()</code> line, so they run first?", tag: "Warmup 3" },
       { q: "Are you using <code>global</code>? Pass the value in as an argument and return the new value instead.", tag: "Scope" }
     ],
     submitChecklist: [
+      "read_first.txt has all five answers for Task A, including the last line of the error message, and all four answers for Task B.",
+      "In read_first.txt, each explanation says why the bug happens, and each fix is written out. The Task B fix uses return, not global.",
       "warmup1.py defines greet(name, greeting=\"Hello\") and calls it three ways, including once with a keyword argument.",
       "warmup2.py has two functions that return their results, and the results print with one decimal place.",
-      "warmup3.py shows the NameError in a comment, uses return to fix it, and runs without an error.",
-      "warmup4.py has is_valid_score() that returns True or False, converts the input with int(), and prints the exact messages.",
+      "warmup3.py has is_valid_score() that returns True or False, converts the input with int(), and prints the exact messages.",
+      "warmup3.py has at least four assert tests before the input() line (0, 100, and one value just outside each edge), and no test fails.",
       "mini_project.py is a new file with find_min, find_max, search, bubble_sort, show_menu, and main.",
       "In mini_project.py, search() returns the index or -1, bubble_sort() returns a new list, and there is no min() or max().",
       "Every file runs from the terminal with python, from top to bottom, without an error.",

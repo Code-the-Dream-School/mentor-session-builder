@@ -18,9 +18,15 @@
   input(), int()/float()/str()/bool(), arithmetic/comparison/logical operators,
   + concatenation, f-strings and :.2f, .lower() .upper() .strip() .replace()
   .split() .join(), method chaining, five error types, print debugging,
-  version control concepts (Git, GitHub, repository, remote, local).
+  version control concepts (Git, GitHub, repository, remote, local),
+  comments (#), and predicting output before running code (Read First).
   NOT taught yet: if/else, loops, lists (beyond split), len(), indexing,
   try/except, f-string alignment specs, local Git commands.
+
+  Read First (graded): Task A predicts int("42") + 8, "42" + "8", int(7.9),
+  10 / 2, and float("3") * 2. Task B runs age + 1 on an input() value and
+  reads the TypeError. Never reuse that code, data, or scenario here, and
+  never ask students to explain those exact lines.
 */
 CTD.registerWeek({
   course: "python-intro",
@@ -32,11 +38,13 @@ CTD.registerWeek({
     "Create variables that store different data types and convert between them",
     "Use print() to show output and input() to collect it",
     "Read a Python error message and find what went wrong and where",
+    "Predict what a line of code will print, run it, and explain any difference",
     "Write and run a short script that produces meaningful output",
     "Explain what version control is used for"
   ],
 
   beforeNextSession: [
+    "Do the Read First tasks in a separate Colab cell. Write your answers as comments at the top of your script.",
     "Finish all five sections of the Profile Card Builder in one Colab cell.",
     "Copy your code into assignment-1.py on GitHub and open a pull request.",
     "Record your 3 to 5 minute video reflection.",
@@ -112,7 +120,7 @@ CTD.registerWeek({
           ],
           code: 'name = input("What is your name? ")\nprint("Welcome,", name)\nprint(type(name))',
           inputs: "Amara",
-          ask: "Change the input to a number, such as 42, and run the code again. Which type does Python report?",
+          ask: "Change the input to a number, such as 19, and run the code again. Which type does Python report?",
           answer: "Python reports <code>&lt;class 'str'&gt;</code>. The <code>input()</code> function always returns a string."
         },
         {
@@ -124,16 +132,16 @@ CTD.registerWeek({
           table: {
             head: ["Function", "What it does", "Example"],
             rows: [
-              ["<code>int()</code>", "Converts to a whole number", "<code>int(\"42\")</code> gives <code>42</code>"],
+              ["<code>int()</code>", "Converts to a whole number", "<code>int(\"15\")</code> gives <code>15</code>"],
               ["<code>float()</code>", "Converts to a decimal number", "<code>float(\"3.5\")</code> gives <code>3.5</code>"],
-              ["<code>str()</code>", "Converts to text", "<code>str(42)</code> gives <code>\"42\"</code>"],
+              ["<code>str()</code>", "Converts to text", "<code>str(15)</code> gives <code>\"15\"</code>"],
               ["<code>bool()</code>", "Converts to True or False", "<code>bool(1)</code> gives <code>True</code>"]
             ]
           },
           code: 'minutes = input("Minutes of practice today? ")\ntotal = int(minutes) + 30\nprint("Total minutes:", total)',
           inputs: "45",
-          ask: "What happens if you remove <code>int()</code> from line 2? Predict first, and then run it.",
-          answer: "Python raises a <code>TypeError</code>, because it cannot add a string and an integer."
+          ask: "Change <code>int</code> to <code>float</code> on line 2. Predict the new output, and then run it.",
+          answer: "The output is <code>Total minutes: 75.0</code>. <code>float()</code> gives a decimal number, and a float plus an int gives a float."
         }
       ]
     },
@@ -216,10 +224,9 @@ CTD.registerWeek({
             "<strong>What:</strong> the error type, such as <code>TypeError</code>, tells you the category of problem.",
             "<strong>Why:</strong> the message after the error type describes what went wrong."
           ],
-          code: 'price = input("Ticket price? ")\nfee = 2\ntotal = price + fee\nprint(f"Total with fee: {total}")',
-          inputs: "12",
+          code: 'servings = "four"\ncups_per_serving = 2\ntotal_cups = int(servings) * cups_per_serving\nprint(f"You need {total_cups} cups of rice.")',
           ask: "Run the code. What are the Where, the What, and the Why?",
-          answer: "Where: line 3. What: <code>TypeError</code>. Why: <code>price</code> is a string, so Python cannot add the number <code>fee</code> to it."
+          answer: "Where: line 3. What: <code>ValueError</code>. Why: <code>servings</code> stores the word <code>\"four\"</code>, and <code>int()</code> can convert only text that contains digits."
         },
         {
           title: "Five errors to know",
@@ -341,15 +348,15 @@ CTD.registerWeek({
       ]
     },
     {
-      title: "Next year",
+      title: "Party guests",
       concept: "input() returns a string",
-      code: 'year = input("Year you started coding? ")\nprint(year + "1")',
-      input: "2025",
-      output: "Year you started coding? 2025\n20251",
+      code: 'adults = input("Adults? ")\nkids = input("Children? ")\nprint("Total guests:", adults + kids)',
+      input: "2\n3",
+      output: "Adults? 2\nChildren? 3\nTotal guests: 23",
       explain: [
-        "<code>input()</code> always returns a <strong>string</strong>, so <code>year</code> is <code>\"2025\"</code>.",
-        "<code>\"1\"</code> is also a string. When you use <code>+</code> with two strings, Python joins them: <code>\"20251\"</code>.",
-        "Python does not raise an error, so this kind of bug is easy to miss. To do math, convert first with <code>int(year)</code>."
+        "<code>input()</code> always returns a <strong>string</strong>, so <code>adults</code> is <code>\"2\"</code> and <code>kids</code> is <code>\"3\"</code>.",
+        "When you use <code>+</code> with two strings, Python joins them, so the result is <code>\"23\"</code>.",
+        "Python does not raise an error, so this kind of bug is easy to miss. To add the numbers, convert each input with <code>int()</code> first."
       ]
     },
     {
@@ -386,14 +393,14 @@ CTD.registerWeek({
       ]
     },
     {
-      title: "Converting decimals",
+      title: "Whole hours",
       concept: "Explicit conversion",
-      code: 'score = int("7") + int(2.9)\nprint(score)',
-      output: "9",
+      code: 'minutes = 165\nhours = minutes / 60\nprint(hours)\nprint(int(hours))',
+      output: "2.75\n2",
       explain: [
-        "<code>int(\"7\")</code> turns the string into the number <code>7</code>.",
-        "<code>int(2.9)</code> <strong>drops</strong> the decimal part and gives <code>2</code>. It does not round up.",
-        "7 + 2 = <code>9</code>."
+        "<code>/</code> gives a float, so <code>hours</code> is <code>2.75</code>.",
+        "<code>int()</code> keeps only the whole number part. It removes <code>.75</code> and gives <code>2</code>.",
+        "<code>int()</code> does not round to the nearest whole number. If you need 3 here, <code>int()</code> is the wrong tool."
       ]
     },
     {
@@ -611,6 +618,8 @@ CTD.registerWeek({
   // ------------------------------------------------------------------
   bugClinic: {
     commonProblems: [
+      { q: "Did you explain <em>why</em> Python printed each result, and not only <em>what</em> it printed? Your predictions are not graded. Your explanations are graded.", tag: "Read First" },
+      { q: "Did you run the Read First code in a <strong>separate</strong> cell? If that code is in your script, the script stops with an error before your sections run.", tag: "Read First" },
       { q: "Did you convert <code>input()</code> with <code>int()</code> or <code>float()</code> before doing math?", tag: "TypeError" },
       { q: "Are you joining text and a number with <code>+</code>? Use <code>str()</code> or an f-string.", tag: "TypeError" },
       { q: "Is the variable spelled and capitalized the same way everywhere? <code>Name</code> and <code>name</code> are different.", tag: "NameError" },
@@ -622,6 +631,8 @@ CTD.registerWeek({
       { q: "Is all of your code in <strong>one</strong> Colab cell, and did you run it from the top?", tag: "Colab" }
     ],
     submitChecklist: [
+      "Your Read First answers are comments at the top of assignment-1.py: Task A has a prediction, the real output, and an explanation, and Task B has all four answers.",
+      "The Read First practice code is not in your script, so the script runs without an error.",
       "All five sections are in one file, in order.",
       "Section 1 has one str, int, float, and bool, and each one is printed with type().",
       "Section 2 converts the birth year with int() and computes the age.",

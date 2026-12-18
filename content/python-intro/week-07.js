@@ -24,16 +24,24 @@
   min(), max(), sorted().
   Week 6: def, parameters and arguments, return, None, default values,
   keyword arguments, local and global scope, docstrings, main(),
-  if __name__ == "__main__":.
+  if __name__ == "__main__":, assert statements as tests for a function.
   Week 7: open() with "r", "w", "a"; the with statement; .read(),
   .readlines(), looping over a file line by line; .write() and "\n";
   csv.reader, next(reader), csv.writer, csv.DictReader, csv.DictWriter,
   newline=""; list(csv.DictReader(file)); import, from ... import, as;
   math, random (mentioned); os.getcwd(), os.path.exists(), os.path.join(),
   os.listdir(); datetime.now(), datetime(y, m, d), .strftime(), strptime();
-  argparse (optional, final project only); when to import vs write your own.
+  argparse (optional, final project only); when to import vs write your own;
+  assert tests for a function that reads a file; bugs in file code that
+  give no error message (a header row read as data, numbers read as strings,
+  "w" used where "a" was needed).
   NOT taught yet: try/except (Week 8; shown in the lesson but deferred),
-  json, third-party packages and pip install (Week 9), pathlib, classes.
+  pytest (Week 8), json, installing packages with pip (Weeks 8 and 9),
+  pathlib, classes.
+
+  Read First (graded, in read_first.txt): Task A is a top-score program with
+  csv.reader, and Task B is a visitor log that uses "w". Do not use that code,
+  data, or scenario anywhere in this file, and do not solve the tasks.
 */
 CTD.registerWeek({
   course: "python-intro",
@@ -44,6 +52,7 @@ CTD.registerWeek({
   objectives: [
     "Read from and write to .txt and .csv files with open() and the with statement",
     "Read a CSV file into a list of dictionaries and use each field by its header name",
+    "Find bugs in file code that do not cause an error message, and write assert tests for a function that reads a file",
     "Import and use modules from the Python standard library (csv, os, datetime)",
     "Decide when to import an existing module and when to write your own code"
   ],
@@ -51,6 +60,7 @@ CTD.registerWeek({
   beforeNextSession: [
     "Make sure your main branch is up to date: merge last week's pull request, and then run git pull origin main.",
     "Create an assignment-7 branch, and do your work in a week-7/assignment-7/ folder.",
+    "Answer the Read First questions in read_first.txt. Explain why each bug happens. Your predictions are not graded.",
     "Finish the four warmups and mini_project.py. Commit the food_report.txt file that your program creates.",
     "Record your 3 to 5 minute video reflection.",
     "Submit both links in CTD Learns: your pull request (URL1) and your video (URL2).",
@@ -120,8 +130,8 @@ CTD.registerWeek({
               ["<code>\"a\"</code>", "Append", "Creates the file, or adds new text to the <strong>end</strong>"]
             ]
           },
-          files: { "visits.txt": "Monday: 12\n" },
-          code: 'with open("visits.txt", "a") as file:\n    file.write("Tuesday: 15\\n")\n\nwith open("visits.txt", "r") as file:\n    print(file.read())',
+          files: { "rainfall.txt": "Monday: 12 mm\n" },
+          code: 'with open("rainfall.txt", "a") as file:\n    file.write("Tuesday: 4 mm\\n")\n\nwith open("rainfall.txt", "r") as file:\n    print(file.read())',
           ask: "Change <code>\"a\"</code> to <code>\"w\"</code> on line 1 and run the code again. What happened to Monday?",
           answer: "Monday is gone. The <code>\"w\"</code> mode erased the file before it wrote Tuesday. Python does not warn you when this happens."
         },
@@ -189,6 +199,19 @@ CTD.registerWeek({
           code: 'import csv\n\nwith open("plants.csv", "r") as file:\n    plants = list(csv.DictReader(file))\n\nfor plant in plants:\n    plant["water_days"] = int(plant["water_days"])\n\nthirsty = [p["plant"] for p in plants if p["water_days"] <= 3]\nprint("Water often:", thirsty)',
           ask: "Change line 9 so it lists only the plants in the Office.",
           answer: "Use <code>[p[\"plant\"] for p in plants if p[\"room\"] == \"Office\"]</code>. The result is <code>['Cactus']</code>."
+        },
+        {
+          title: "Test a function that reads a file",
+          points: [
+            "Put the loading code in a function that <strong>returns</strong> the list. Then you can test what the function returns.",
+            "In Week 6, you wrote <code>assert</code> tests for functions. You can test a file-reading function in the same way.",
+            "Check the number of rows, one text value, and one converted number.",
+            "A good test fails when the code has a bug. Remove the conversion for a moment, and check that one test fails."
+          ],
+          files: { "plants.csv": "plant,room,water_days\nFern,Bathroom,3\nCactus,Office,14\nBasil,Kitchen,2\nPothos,Bedroom,7\n" },
+          code: 'import csv\n\ndef load_plants(path):\n    plants = []\n    with open(path, "r") as file:\n        for row in csv.DictReader(file):\n            row["water_days"] = int(row["water_days"])\n            plants.append(row)\n    return plants\n\nplants = load_plants("plants.csv")\n\nassert len(plants) == 4\nassert plants[0]["plant"] == "Fern"\nassert plants[1]["water_days"] == 14\nprint("All tests passed.")',
+          ask: "Remove <code>int()</code> from line 7 and run the code. Which test fails? Then change <code>14</code> on line 15 to <code>\"14\"</code>. Does that test still find the bug?",
+          answer: "Line 15 fails, because <code>\"14\"</code> is not equal to the number <code>14</code>. With <code>\"14\"</code> in the test, the test passes even without <code>int()</code>. That test cannot fail, so it does not check the conversion."
         },
         {
           title: "Writing a CSV file",
@@ -271,7 +294,7 @@ CTD.registerWeek({
             head: ["Order", "Where to look", "Example"],
             rows: [
               ["1", "The standard library. It comes with Python, and you do not install anything.", "Dates (<code>datetime</code>), CSV files (<code>csv</code>), paths (<code>os</code>)"],
-              ["2", "A well-known package from PyPI. You install it with <code>pip</code>. You will do this in Week 9.", "Web requests (<code>requests</code>)"],
+              ["2", "A well-known package from PyPI. You install it with <code>pip</code>. You will do this in Weeks 8 and 9.", "Web requests (<code>requests</code>)"],
               ["3", "Your own code, when the task is small or specific to your program", "Filtering a list of expenses by category"]
             ]
           },
@@ -296,8 +319,9 @@ CTD.registerWeek({
           table: {
             head: ["File", "What it does"],
             rows: [
+              ["<code>read_first.txt</code>", "Your answers for Read First Tasks A and B: predict, run, explain, and fix two short programs"],
               ["<code>warmup1.py</code>", "Reads <code>notes.txt</code> line by line in a <code>with</code> block and prints each line with its number"],
-              ["<code>warmup2.py</code>", "Reads <code>students.csv</code> with <code>csv.DictReader</code> and prints each name and score"],
+              ["<code>warmup2.py</code>", "Defines <code>load_students(path)</code>, which reads <code>students.csv</code> with <code>csv.DictReader</code>, converts each score to an <code>int</code>, and returns the list. Then it tests the list with at least three <code>assert</code> statements and prints each name and score."],
               ["<code>warmup3.py</code>", "Uses <code>os.getcwd()</code>, <code>os.path.exists()</code>, and <code>os.path.join()</code>"],
               ["<code>warmup4.py</code>", "Prints today's date with <code>datetime.now()</code> and <code>.strftime()</code>"],
               ["<code>mini_project.py</code>", "Reads <code>expenses.csv</code> and writes <code>food_report.txt</code>"]
@@ -327,7 +351,7 @@ CTD.registerWeek({
           steps: [
             "Merge last week's pull request if it was successful. Then run <code>git checkout main</code> and <code>git pull origin main</code>.",
             "Run <code>git checkout -b assignment-7</code> to create your branch.",
-            "Save your files in <code>week-7/assignment-7/</code>. Run <code>mini_project.py</code> so that it creates <code>food_report.txt</code>.",
+            "Save your files, including <code>read_first.txt</code>, in <code>week-7/assignment-7/</code>. Run <code>mini_project.py</code> so that it creates <code>food_report.txt</code>.",
             "Run <code>git add .</code>, <code>git commit -m \"your message\"</code>, and <code>git push origin assignment-7</code>.",
             "On GitHub, open a pull request from <code>assignment-7</code> into <code>main</code> on your own fork.",
             "Submit the pull request link (URL1) and your video link (URL2) in CTD Learns."
@@ -348,14 +372,14 @@ CTD.registerWeek({
   // ------------------------------------------------------------------
   predict: [
     {
-      title: "Write it twice",
+      title: "Two settings",
       concept: "The \"w\" mode",
-      code: 'with open("log.txt", "w") as file:\n    file.write("first run\\n")\n\nwith open("log.txt", "w") as file:\n    file.write("second run\\n")\n\nwith open("log.txt", "r") as file:\n    print(file.read())',
-      output: "second run",
+      code: 'with open("settings.txt", "w") as file:\n    file.write("font_size=14\\n")\n\nwith open("settings.txt", "w") as file:\n    file.write("theme=dark\\n")\n\nwith open("settings.txt", "r") as file:\n    print(file.read())',
+      output: "theme=dark",
       explain: [
-        "Line 1 creates <code>log.txt</code> and writes \"first run\".",
-        "Line 4 opens the same file with <code>\"w\"</code> again. The <code>\"w\"</code> mode erases the file first, so \"first run\" is gone.",
-        "To keep both lines, open the file with <code>\"a\"</code> on line 4."
+        "Line 1 creates <code>settings.txt</code> and writes the font size.",
+        "Line 4 opens the same file with <code>\"w\"</code> again. The <code>\"w\"</code> mode erases the file first, so the font size is gone.",
+        "Python does not warn you when <code>\"w\"</code> erases a file. Choose the mode on purpose every time you open a file."
       ]
     },
     {
@@ -568,40 +592,37 @@ CTD.registerWeek({
       followUp: "The program prints \"Report saved\", and it runs without an error. Why is that message not enough to show that the program works? What would you check?"
     },
     {
-      title: "The student scores",
+      title: "The student loader",
       section: "Assignment Warmup 2",
-      request: "Read ../data/students.csv in Python and print each student's name and score.",
+      request: "Write a Python function load_students(path) that reads ../data/students.csv with csv.DictReader and returns a list. Add three assert tests, and then print each name and score.",
       requirements: [
-        "Uses <code>csv.DictReader</code>, as the assignment says",
-        "Uses the column names <code>name</code> and <code>score</code>",
+        "A function <code>load_students(path)</code> uses <code>csv.DictReader</code> and <strong>returns</strong> a list of dictionaries",
+        "Inside the function, each <code>score</code> is converted to an <code>int</code>",
+        "At least three <code>assert</code> tests: the number of students, the first name, and the first score as the <strong>number</strong> <code>88</code>",
         "Prints each student's name and score on one line"
       ],
-      files: { "../data/students.csv": "name,subject,score\nAmara,Math,88\nKenji,Science,74\nSofia,History,91\nTomas,Math,83\nInes,Art,95\n" },
-      code: 'import csv\n\nwith open("../data/students.csv", "r") as file:\n    reader = csv.reader(file)\n    for row in reader:\n        print(f"{row[0]}: {row[2]}")',
-      sampleOutput: "name: score\nAmara: 88\nKenji: 74\nSofia: 91\nTomas: 83\nInes: 95",
+      files: { "../data/students.csv": "name,subject,score\nJazmine,Math,88\nLuis,Science,74\nSara,History,91\nMarcus,Math,83\nPriya,Art,95\n" },
+      code: 'import csv\n\ndef load_students(path):\n    students = []\n    with open(path, "r") as file:\n        reader = csv.DictReader(file)\n        for row in reader:\n            students.append(row)\n    return students\n\nstudents = load_students("../data/students.csv")\n\nassert len(students) == 5\nassert students[0]["name"] == "Jazmine"\nassert students[0]["score"] == "88"\n\nfor student in students:\n    print(f"{student[\'name\']}: {student[\'score\']}")',
+      sampleOutput: "Jazmine: 88\nLuis: 74\nSara: 91\nMarcus: 83\nPriya: 95",
       issues: [
         {
-          lines: [4],
-          title: "It uses csv.reader instead of csv.DictReader",
-          detail: "The assignment asks for <code>csv.DictReader</code>. The AI chose <code>csv.reader</code>, because the request did not say which one to use."
+          lines: [7, 8],
+          title: "The score is never converted to an int",
+          detail: "The function adds each row exactly as <code>csv.DictReader</code> reads it, so every score is still a string. The assignment asks you to convert <code>score</code> with <code>int()</code> inside the function."
         },
         {
-          lines: [5, 6],
-          title: "The header row is printed as a student",
-          detail: "The first line of output is <code>name: score</code>. <code>csv.reader</code> treats the header like any other row. <code>DictReader</code> uses the header for the keys, so the header never appears as a row."
-        },
-        {
-          lines: [6],
-          title: "The code uses numbers instead of column names",
-          detail: "<code>row[2]</code> works only while the score is the third column. <code>row[\"score\"]</code> is easier to read, and it still works if the columns change order."
+          lines: [15],
+          title: "This test cannot fail",
+          detail: "The test compares the score with the string <code>\"88\"</code>. It passes when the conversion is missing, so it cannot find the bug in issue 1. The assignment asks you to check for the number <code>88</code>: <code>assert students[0][\"score\"] == 88</code>."
         }
       ],
       strengths: [
-        "It uses a <code>with</code> block, so the file closes automatically.",
-        "It uses the <code>../data/</code> path from the assignment.",
-        "The f-string output is clear."
+        "The function returns the list. It does not print inside the function.",
+        "It uses <code>csv.DictReader</code> and the column names <code>name</code> and <code>score</code>.",
+        "The count test expects 5 rows. The header row is not a student, so 5 is correct.",
+        "All three tests pass, and the printed output looks right."
       ],
-      followUp: "Which line of the output shows that something is wrong? What would you add to your request so the AI uses the right tool?"
+      followUp: "All three tests pass, and the output looks right. Why is that not enough? How can you check that your tests can fail?"
     },
     {
       title: "The numbered notes",
@@ -647,6 +668,10 @@ CTD.registerWeek({
   // ------------------------------------------------------------------
   bugClinic: {
     commonProblems: [
+      { q: "In <code>read_first.txt</code>, did you explain <strong>why</strong> each bug happens, and not only what the program prints? Your predictions are not graded.", tag: "Read First" },
+      { q: "Did you run each Read First program from your <code>assignment-7</code> folder, and write the real output next to your prediction?", tag: "Read First" },
+      { q: "Does every <code>assert</code> in Warmup 2 fail when the code has a bug? A test such as <code>== \"88\"</code> passes without <code>int()</code>, so it cannot fail. Remove <code>int()</code> for a moment to check.", tag: "Warmup 2" },
+      { q: "Does <code>load_students()</code> return the list? If it prints the rows and returns nothing, your tests receive <code>None</code>.", tag: "Warmup 2" },
       { q: "Did you convert <code>amount</code> with <code>float()</code> before you added it to the total? Every value from a CSV file is a string.", tag: "TypeError" },
       { q: "Is your terminal in the <code>assignment-7</code> folder when you run the program? Print <code>os.getcwd()</code> to check.", tag: "FileNotFoundError" },
       { q: "Does your program say the file is missing when it exists? Check the path from the folder where you run Python.", tag: "Paths" },
@@ -660,7 +685,9 @@ CTD.registerWeek({
     ],
     submitChecklist: [
       "warmup1.py opens notes.txt in a with block, reads it line by line, and prints each line with its number and .strip().",
-      "warmup2.py uses csv.DictReader and the column names name and score.",
+      "read_first.txt answers every question in Task A and Task B. Each explanation says why the bug happens, and each fix is written out.",
+      "warmup2.py has a function load_students(path) that uses csv.DictReader, converts score with int(), and returns the list.",
+      "warmup2.py has at least three assert tests (the number of students, the first name, and the first score as the number 88), runs without an AssertionError, and prints each name and score.",
       "warmup3.py uses os.getcwd(), os.path.exists() with the two messages, and os.path.join().",
       "warmup4.py prints today's date with datetime.now() and .strftime() in the format \"Month DD, YYYY\".",
       "mini_project.py checks that the file exists, reads it with csv.DictReader, converts amount with float(), and keeps only the Food rows.",

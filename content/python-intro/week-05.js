@@ -27,8 +27,12 @@
   two items with a, b = b, a, the built-ins sorted(), .sort(), min(), max(),
   .index(), and in (as tools for real code), off-by-one errors, infinite
   loops and Ctrl+C, accumulator mistakes, changing a list while looping over
-  it, and tracing loops with labeled debug prints.
-  Also used here: str.isdigit(), because the assignment's Warmup 2 hint names it.
+  it, tracing loops with labeled debug prints, and tracing a loop by hand
+  with a trace table (one column per variable, one row per repetition).
+  Also used here: str.isdigit(), because the assignment's Warmup 1 hint names it.
+  Read First (graded, read_first.txt): Task A traces a step-count loop that
+  uses range(1, len(steps)); Task B removes failing scores while looping over
+  the list. Do not reuse that code, data, or scenario anywhere in this file.
   NOT taught yet: functions (def/return) — the lesson wraps the algorithms in
   functions, but functions arrive in Week 6, so this file writes every
   algorithm as plain top-level code. Also not taught: try/except (Week 8),
@@ -44,13 +48,15 @@ CTD.registerWeek({
     "Write loops that count, total, and search for values in a list",
     "Write a list comprehension and decide when a regular loop is clearer",
     "Write a linear search and explain how binary search works",
-    "Find and fix common loop bugs: off-by-one errors, infinite loops, and wrong accumulators"
+    "Find and fix common loop bugs: off-by-one errors, infinite loops, and wrong accumulators",
+    "Trace a loop by hand with a trace table, and find loop bugs that do not cause an error message"
   ],
 
   beforeNextSession: [
     "Merge last week's pull request if it was successful, and run git pull origin main.",
     "Create an assignment-5 branch and a week-5/assignment-5/ folder.",
-    "Finish the four warmups and the Number Cruncher in that folder.",
+    "Write your Read First answers in read_first.txt in that folder. Explain why each bug happens, and write your fix.",
+    "Finish the two warmups and the Number Cruncher in that folder.",
     "Add, commit, and push your work, and open a pull request from assignment-5 into main on your own fork.",
     "Record your 3 to 5 minute video reflection.",
     "Submit both links (the pull request and the video) in CTD Learns.",
@@ -65,10 +71,10 @@ CTD.registerWeek({
   plans: {
     early: [
       ["checkin", 5], ["teach-patterns", 10], ["predict", 10], ["teach-nested", 10],
-      ["teach-algorithms", 10], ["errorDetective", 10], ["wrapup", 5]
+      ["teach-debugging", 10], ["errorDetective", 10], ["wrapup", 5]
     ],
     mid: [
-      ["checkin", 5], ["teach-algorithms", 10], ["teach-debugging", 10],
+      ["checkin", 5], ["teach-algorithms", 10], ["teach-assignment", 10],
       ["aiReview", 15], ["bugClinic", 15], ["wrapup", 5]
     ],
     late: [
@@ -329,15 +335,34 @@ CTD.registerWeek({
           answer: "Change line 4 to <code>countdown -= 1</code>. Then <code>countdown</code> gets smaller each time and reaches 0, so the condition becomes False."
         },
         {
+          title: "Tracing a loop with a trace table",
+          points: [
+            "A <strong>trace table</strong> shows the value of each variable after each repetition of a loop.",
+            "Make one column for each variable and one row for each repetition. Fill in each row by reading the code, before you run it.",
+            "Then run the code. If the real output is different from your table, the first row that is different shows where your reading of the code was wrong."
+          ],
+          table: {
+            head: ["Repetition", "<code>n</code>", "<code>count</code>", "<code>n &lt; 20</code> after the repetition"],
+            rows: [
+              ["Before the loop", "1", "0", "True"],
+              ["1", "3", "1", "True"],
+              ["2", "9", "2", "True"],
+              ["3", "27", "3", "False, so the loop ends"]
+            ]
+          },
+          code: 'n = 1\ncount = 0\nwhile n < 20:\n    n = n * 3\n    count += 1\nprint(n, count)',
+          ask: "Change line 3 to <code>while n &lt; 30:</code>. Add one row to the trace table if you need it, and predict the output. Then run the code.",
+          answer: "The output is <code>81 4</code>. After repetition 3, <code>n</code> is 27, and 27 &lt; 30 is True, so the loop runs a fourth time. In row 4, <code>n</code> is 81 and <code>count</code> is 4. Then 81 &lt; 30 is False, so the loop ends."
+        },
+        {
           title: "Tracing a loop with print()",
           points: [
-            "Add a labeled debug line inside the loop to see each step, such as <code>print(\"DEBUG checking\", n)</code>.",
-            "You can also trace on paper: make a table with one column for each variable and one row for each repetition.",
-            "This example changes a list while it loops over the same list. The debug line shows that the loop skips an item."
+            "Add a labeled debug line inside the loop to see each step, such as <code>print(\"DEBUG checking\", word)</code>.",
+            "This example changes a list while it loops over the same list. Python does not raise an error, but the debug lines show that the loop skips an item."
           ],
-          code: 'nums = [2, 4, 5, 6, 7]\nfor n in nums:\n    print("DEBUG checking", n)\n    if n % 2 == 0:\n        nums.remove(n)\nprint(nums)',
-          ask: "The goal is to remove every even number. Which number did the loop never check, and how can you avoid this bug?",
-          answer: "The loop never checked 4. When the loop removed 2, every item moved one place to the left, so the loop skipped 4. Build a new list instead: <code>odds = [n for n in nums if n % 2 != 0]</code>."
+          code: 'words = ["hi", "#tag", "#news", "ok"]\nfor word in words:\n    print("DEBUG checking", word)\n    if word[0] == "#":\n        words.remove(word)\nprint(words)',
+          ask: "The goal is to remove every word that starts with <code>#</code>. Which word did the loop never check, and how can you avoid this bug?",
+          answer: "The loop never checked <code>#news</code>. When the loop removed <code>#tag</code>, every later item moved one position to the left, so the loop skipped <code>#news</code>. Build a new list instead: <code>kept = [w for w in words if w[0] != \"#\"]</code>."
         }
       ]
     },
@@ -348,22 +373,22 @@ CTD.registerWeek({
         {
           title: "Iteration and Algorithms",
           points: [
-            "This week, you write <strong>five separate files</strong> in your <code>week-5/assignment-5/</code> folder.",
-            "Run each file in the terminal after each change."
+            "This week, you write <strong>four separate files</strong> in your <code>week-5/assignment-5/</code> folder.",
+            "Start with Read First. You read two loops that someone else wrote, and you find why each one gives a wrong answer.",
+            "Run each Python file in the terminal after each change."
           ],
           table: {
             head: ["File", "What it does"],
             rows: [
-              ["<code>warmup1.py</code>", "Add up the numbers from 1 to 100 with a <code>for</code> loop and <code>range()</code>. The answer is 5050."],
-              ["<code>warmup2.py</code>", "Ask for a positive integer with a <code>while</code> loop until the user types a valid one."],
-              ["<code>warmup3.py</code>", "Search a list of names with your own loop. Print the index, or a not-found message."],
-              ["<code>warmup4.py</code>", "FizzBuzz from 1 to 30. Check the \"both 3 and 5\" case first."],
+              ["<code>read_first.txt</code>", "Your Read First answers: a trace table, predictions, real output, explanations, and fixes for two loops"],
+              ["<code>warmup1.py</code>", "Ask for a positive integer with a <code>while</code> loop until the user types a valid one."],
+              ["<code>warmup2.py</code>", "FizzBuzz from 1 to 30. Check the \"both 3 and 5\" case first."],
               ["<code>mini_project.py</code>", "The Number Cruncher: a menu with minimum, maximum, search, bubble sort, and quit"]
             ]
           },
-          note: "The search and the mini-project do not allow <code>min()</code>, <code>max()</code>, <code>sorted()</code>, <code>.sort()</code>, <code>.index()</code>, or a check like <code>if target in numbers</code>. A loop such as <code>for n in numbers:</code> is allowed.",
-          ask: "Which <code>range()</code> gives every number from 1 to 100?",
-          answer: "<code>range(1, 101)</code> does. <code>range(1, 100)</code> stops at 99, and its sum is 4950."
+          note: "The mini-project does not allow <code>min()</code>, <code>max()</code>, <code>sorted()</code>, <code>.sort()</code>, <code>.index()</code>, or a check like <code>if target in numbers</code>. A loop such as <code>for n in numbers:</code> is allowed.",
+          ask: "In Read First, your prediction is different from the real output. Do you lose points?",
+          answer: "No. Read First grades your explanations and your fixes. A wrong prediction is useful, because it shows where your reading of the code was different from what Python does. Explain that difference."
         },
         {
           title: "A menu with a while loop",
@@ -388,7 +413,7 @@ CTD.registerWeek({
           code: 'text = input("Enter a positive integer: ")\nprint("isdigit:", text.isdigit())\nif text.isdigit() and int(text) > 0:\n    print("Valid:", int(text))\nelse:\n    print("Not a positive integer.")',
           inputs: "-3",
           ask: "Run the code with -3, hello, 0, and 7. Which answers are valid?",
-          answer: "Only 7 is valid. -3 and hello are not all digits, and 0 is not greater than 0. In Warmup 2, put this check inside a <code>while</code> loop that asks again after each invalid answer."
+          answer: "Only 7 is valid. -3 and hello are not all digits, and 0 is not greater than 0. In Warmup 1, put this check inside a <code>while</code> loop that asks again after each invalid answer."
         },
         {
           title: "Starting your assignment branch",
@@ -633,36 +658,39 @@ CTD.registerWeek({
       followUp: "Every option gives the right answer. Why would this code still fail the assignment? What could you add to the request so the AI writes the loops itself?"
     },
     {
-      title: "Find the name",
-      section: "Warmup 3: Linear Search",
-      request: "Write a Python linear search that asks for a name and finds its index in a list without using .index() or in.",
+      title: "FizzBuzz",
+      section: "Warmup 2: FizzBuzz",
+      request: "Write FizzBuzz in Python for the numbers 1 to 30.",
       requirements: [
-        "A hardcoded list of names, and <code>input()</code> for the name to search for",
-        "A search loop written by hand, without <code>.index()</code> or <code>in</code>",
-        "Prints the index when the name is found",
-        "Prints <strong>one</strong> not-found message when the name is not in the list"
+        "A loop goes from 1 to 30, and 30 is included",
+        "Prints one word or number per line",
+        "Prints <code>FizzBuzz</code> for numbers divisible by both 3 and 5, <code>Fizz</code> for 3 only, <code>Buzz</code> for 5 only, and the number otherwise",
+        "Checks the combined case <strong>first</strong>, so 15 and 30 print <code>FizzBuzz</code>"
       ],
-      code: 'names = ["Amara", "Jonah", "Wei", "Marcus", "Ines"]\ntarget = input("Enter a name to search for: ")\n\nfor i in range(len(names)):\n    if names[i] == target:\n        print(f\'Found "{target}" at index {i}.\')\n        break\n    else:\n        print(f\'"{target}" was not found in the list.\')',
-      testInput: "Marcus",
-      sampleInput: "Marcus",
-      sampleOutput: 'Enter a name to search for: Marcus\n"Marcus" was not found in the list.\n"Marcus" was not found in the list.\n"Marcus" was not found in the list.\nFound "Marcus" at index 3.',
+      code: 'for n in range(1, 30):\n    if n % 3 == 0:\n        print("Fizz")\n    elif n % 5 == 0:\n        print("Buzz")\n    elif n % 3 == 0 and n % 5 == 0:\n        print("FizzBuzz")\n    else:\n        print(n)',
+      sampleOutput: "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizz\n16\n17\nFizz\n19\nBuzz\nFizz\n22\n23\nFizz\nBuzz\n26\nFizz\n28\n29",
       issues: [
         {
-          lines: [8, 9],
-          title: "It prints \"not found\" for every name that does not match",
-          detail: "The <code>else</code> belongs to the <code>if</code>, so it runs inside the loop. For Marcus, the program says \"not found\" three times before it finds him. Use <code>found_index = -1</code> before the loop, and print the not-found message once, after the loop."
+          lines: [2, 6],
+          title: "It never prints FizzBuzz",
+          detail: "15 is divisible by 3, so line 2 is True and the program prints <code>Fizz</code>. Python never reaches line 6. Move the combined check to the top of the chain."
+        },
+        {
+          lines: [1],
+          title: "It stops at 29",
+          detail: "<code>range(1, 30)</code> does not include 30. Use <code>range(1, 31)</code>. This is an off-by-one error."
         }
       ],
       strengths: [
-        "It does not use <code>.index()</code> or <code>in</code> to search.",
-        "It reports the index, and it uses <code>break</code> to stop after a match.",
-        "<code>range(len(names))</code> gives every index with no off-by-one error."
+        "It uses <code>%</code> correctly to test whether a number is divisible.",
+        "It prints one word or number per line, with the exact strings <code>Fizz</code>, <code>Buzz</code>, and <code>FizzBuzz</code>.",
+        "The <code>if</code>/<code>elif</code>/<code>else</code> chain makes sure that each number prints only one line."
       ],
-      followUp: "The AI probably tested this code with \"Amara,\" the first name. Why does that test hide the bug? Which names would you test, and why?"
+      followUp: "The first 14 lines are all correct. Which two lines of output would you check first, and why?"
     },
     {
       title: "Only positive numbers",
-      section: "Warmup 2: Input Validation",
+      section: "Warmup 1: Input Validation",
       request: "Write Python that keeps asking the user for a positive integer until they type one, without crashing on words.",
       requirements: [
         "A <code>while</code> loop asks again after every invalid answer",
@@ -695,27 +723,28 @@ CTD.registerWeek({
   // ------------------------------------------------------------------
   bugClinic: {
     commonProblems: [
-      { q: "Does your sum use <code>range(1, 101)</code>? <code>range(1, 100)</code> stops at 99 and gives 4950.", tag: "Warmup 1" },
-      { q: "Does your validation loop reject 0 and negative numbers, and does it ask again after every invalid answer?", tag: "Warmup 2" },
+      { q: "Did you explain <em>why</em> each bug happens, and not only <em>what</em> the output was? Your prediction is not graded. Your explanation and your fix are graded.", tag: "Read First" },
+      { q: "Does your trace table come from reading the code, with one row for each time the loop runs? If it does not match the real output, explain the difference.", tag: "Read First" },
+      { q: "Does your validation loop reject 0 and negative numbers, and does it ask again after every invalid answer?", tag: "Warmup 1" },
       { q: "Does your program crash when someone types a word? Check <code>.isdigit()</code> before you call <code>int()</code>.", tag: "ValueError" },
-      { q: "Do you print the not-found message only once, <em>after</em> the loop ends?", tag: "Search" },
-      { q: "Do you compare a string from <code>input()</code> with a number in the list? Convert it with <code>int()</code> first.", tag: "Search" },
-      { q: "Does FizzBuzz check the \"divisible by 3 and 5\" case first, so 15 and 30 print FizzBuzz?", tag: "Warmup 4" },
+      { q: "Does your search print the not-found message only once, <em>after</em> the loop ends?", tag: "Mini-project" },
+      { q: "Does your search compare a string from <code>input()</code> with a number in the list? Convert it with <code>int()</code> first.", tag: "Mini-project" },
+      { q: "Does FizzBuzz check the \"divisible by 3 and 5\" case first, so 15 and 30 print FizzBuzz?", tag: "Warmup 2" },
       { q: "Does your bubble sort set <code>swapped = False</code> at the start of <em>every</em> pass?", tag: "Infinite loop" },
       { q: "Does your sort raise an <code>IndexError</code>? Use <code>range(len(numbers) - 1)</code> when you compare <code>numbers[i + 1]</code>.", tag: "IndexError" },
-      { q: "Are you using <code>min()</code>, <code>max()</code>, <code>in</code>, <code>.index()</code>, <code>sorted()</code>, or <code>.sort()</code> in the search or the mini-project? Write the loop yourself.", tag: "Mini-project" },
+      { q: "Are you using <code>min()</code>, <code>max()</code>, <code>in</code>, <code>.index()</code>, <code>sorted()</code>, or <code>.sort()</code> in the mini-project? Write the loop yourself.", tag: "Mini-project" },
       { q: "Does your menu show again after each option, and does the Quit option end the loop with <code>break</code>?", tag: "Menu" }
     ],
     submitChecklist: [
       "Your local main is up to date (git pull origin main), and you created the assignment-5 branch from it.",
-      "The five files are in week-5/assignment-5/: warmup1.py, warmup2.py, warmup3.py, warmup4.py, and mini_project.py.",
-      "Warmup 1 uses a for loop with range(1, 101) and prints 5050.",
-      "Warmup 2 asks again until the answer is a positive integer, rejects 0 and negatives, and does not crash on words.",
-      "Warmup 3 searches with your own loop (no .index() and no in), prints the index, or prints one not-found message.",
-      "Warmup 4 prints FizzBuzz, Fizz, Buzz, or the number for 1 to 30, and 15 and 30 print FizzBuzz.",
+      "The four files are in week-5/assignment-5/: read_first.txt, warmup1.py, warmup2.py, and mini_project.py.",
+      "read_first.txt has all five answers for Task A, including the trace table, and all five answers for Task B.",
+      "In read_first.txt, each explanation says why the bug happens, and each fix is written out.",
+      "Warmup 1 asks again until the answer is a positive integer, rejects 0 and negatives, and does not crash on words.",
+      "Warmup 2 prints FizzBuzz, Fizz, Buzz, or the number for 1 to 30, and 15 and 30 print FizzBuzz.",
       "The mini-project menu has all five options and shows again until the user chooses Quit.",
       "The minimum, maximum, and search use loops, and the sort is bubble sort with a swapped flag. The mini-project does not use min(), max(), in, .index(), sorted(), or .sort().",
-      "You ran every file in the terminal with several test inputs.",
+      "You ran every Python file in the terminal with several test inputs.",
       "You added, committed, and pushed, and you opened a pull request from assignment-5 into main on your own fork (URL1).",
       "You recorded your video reflection and copied its link (URL2)."
     ]

@@ -27,6 +27,13 @@
   workflow: git checkout main, git pull origin main, git checkout -b,
   git branch --show-current, git status (untracked, modified, staged),
   git add, git commit, git push, pull requests, merging, and syncing main.
+  The assignment now opens with two graded "Read First" tasks in
+  read_first.txt (predict, run, explain, and fix someone else's code):
+  Task A is a grade chain that checks >= 80 before >= 90, so "A" never
+  prints; Task B is if answer == "yes" or "y":, which is always True.
+  Do not reproduce their code, data, scenario, or answers here. Branch
+  order and "or" with a bare string are still taught below, with
+  different code.
   NOT taught yet: loops (for, while), lists (beyond split), len(), indexing,
   the in operator, chained comparisons (0 <= x <= 12), functions (def),
   match, round(), try/except, merge conflicts.
@@ -40,6 +47,7 @@ CTD.registerWeek({
   objectives: [
     "Write if, elif, and else statements that respond to different conditions",
     "Combine conditions with and, or, and not, and identify truthy and falsy values",
+    "Predict which branch of an if/elif chain will run, and find logic bugs that do not cause an error message",
     "Build an interactive program that uses input() to make decisions",
     "Create a branch, commit your work, push it, and open a pull request on GitHub"
   ],
@@ -47,6 +55,7 @@ CTD.registerWeek({
   beforeNextSession: [
     "If your Week 2 work is complete, merge your Week 2 pull request. Then run git checkout main and git pull origin main.",
     "Create an assignment-3 branch, and work in a week-3/assignment-3/ folder.",
+    "Start with the two Read First tasks. Write your predictions, the real output, your explanations, and your fixes in read_first.txt.",
     "Finish the four warmups and the Day Planner (mini_project.py).",
     "Push your branch and open a pull request into main on your own fork.",
     "Record your 3 to 5 minute video reflection.",
@@ -122,10 +131,10 @@ CTD.registerWeek({
             "Two equal signs <code>==</code> <strong>compare</strong> two values and give <code>True</code> or <code>False</code>.",
             "A condition needs a comparison, so it uses <code>==</code>."
           ],
-          code: 'answer = input("Do you want a receipt? (yes/no) ")\n\nif answer = "yes":\n    print("Printing your receipt.")',
-          inputs: "yes",
+          code: 'city = input("Which city are you flying to? ")\n\nif city = "Lima":\n    print("Your flight leaves from Gate 12.")',
+          inputs: "Lima",
           ask: "Run the code. Python shows a <code>SyntaxError</code>. Read the last line. What does Python suggest?",
-          answer: "Python asks: \"Maybe you meant '==' ... instead of '='?\" Change line 3 to <code>if answer == \"yes\":</code>, and the code works."
+          answer: "Python asks: \"Maybe you meant '==' ... instead of '='?\" Change line 3 to <code>if city == \"Lima\":</code>, and the code works."
         },
         {
           title: "Convert input before you compare numbers",
@@ -212,12 +221,12 @@ CTD.registerWeek({
           title: "Use and and or in a condition",
           points: [
             "Write a complete comparison on <strong>each side</strong> of <code>and</code> or <code>or</code>.",
-            "<code>raining == \"yes\" or temp &lt; 5</code> is correct. <code>raining == \"yes\" or \"maybe\"</code> does not work the way it reads in English."
+            "<code>weather == \"snowy\" or temp &lt; 5</code> is correct. <code>weather == \"snowy\" or \"icy\"</code> does not work the way it reads in English."
           ],
-          code: 'raining = input("Is it raining? (yes/no) ").lower()\ntemp = int(input("Temperature in Celsius: "))\n\nif raining == "yes" or temp < 5:\n    print("Take the bus today.")\nelse:\n    print("You can walk today.")',
-          inputs: "no\n3",
-          ask: "It is not raining, but the program says to take the bus. Why? Which input would make it say \"You can walk today.\"?",
-          answer: "<code>temp &lt; 5</code> is True, and <code>or</code> needs only one True side. For the walking message, both sides must be False, for example \"no\" and 15."
+          code: 'weather = input("Weather (sunny, rainy, or snowy): ").lower()\ntemp = int(input("Temperature in Celsius: "))\n\nif weather == "snowy" or temp < 5:\n    print("Take the bus today.")\nelse:\n    print("You can walk today.")',
+          inputs: "sunny\n3",
+          ask: "It is sunny, but the program says to take the bus. Why? Which input would make it say \"You can walk today.\"?",
+          answer: "<code>temp &lt; 5</code> is True, and <code>or</code> needs only one True side. For the walking message, both sides must be False, for example \"sunny\" and 15."
         },
         {
           title: "Precedence: not, then and, then or",
@@ -250,14 +259,14 @@ CTD.registerWeek({
         {
           title: "Normalize the input with .lower()",
           points: [
-            "Users type in different ways: \"Yes\", \"YES\", or \"yes\". To Python, these are three different strings.",
+            "Users type in different ways: \"Premium\", \"PREMIUM\", or \"premium\". To Python, these are three different strings.",
             "<strong>Normalize</strong> the input before you compare it. <code>.lower()</code> changes all letters to lowercase.",
-            "Then compare the input with a lowercase value, such as <code>\"yes\"</code>. <code>.strip()</code> also removes extra spaces."
+            "Then compare the input with a lowercase value, such as <code>\"premium\"</code>. <code>.strip()</code> also removes extra spaces."
           ],
-          code: 'answer = input("Do you want a receipt? (yes/no) ")\n\nif answer == "yes":\n    print("Printing your receipt.")\nelse:\n    print("No receipt.")',
-          inputs: "Yes",
-          ask: "The user typed \"Yes\", but the program printed \"No receipt.\" Change line 1 so that \"Yes\" and \"YES\" both work.",
-          answer: "Add <code>.lower()</code> to the end of line 1: <code>input(\"Do you want a receipt? (yes/no) \").lower()</code>. Now \"Yes\" becomes \"yes\", and the comparison is True."
+          code: 'plan = input("Which plan do you want? (basic/premium) ")\n\nif plan == "premium":\n    print("The premium plan costs $12 a month.")\nelse:\n    print("The basic plan costs $5 a month.")',
+          inputs: "Premium",
+          ask: "The user typed \"Premium\", but the program printed the basic price. Change line 1 so that \"Premium\" and \"PREMIUM\" both work.",
+          answer: "Add <code>.lower()</code> to the end of line 1: <code>input(\"Which plan do you want? (basic/premium) \").lower()</code>. Now \"Premium\" becomes \"premium\", and the comparison is True."
         },
         {
           title: "Decide with two inputs",
@@ -286,14 +295,16 @@ CTD.registerWeek({
           title: "This week's assignment",
           points: [
             "Do all of your work on the <code>assignment-3</code> branch, inside <code>week-3/assignment-3/</code>.",
+            "Start with the two Read First tasks. You read someone else's code, predict what it prints, run it, explain the result, and fix it. Your explanations and fixes are graded, and your predictions are not.",
             "Test every branch. For each file, choose inputs that reach each block, including the boundary values."
           ],
           table: {
             head: ["File", "What it does"],
             rows: [
+              ["<code>read_first.txt</code>", "Your answers to Read First Task A and Task B: predictions, real output, explanations, and fixes"],
               ["<code>warmup1.py</code>", "Turns a score that you type into the code into a letter grade, with <code>if</code>/<code>elif</code>/<code>else</code>"],
               ["<code>warmup2.py</code>", "Asks for an age and prints Child, Teen, Adult, or Senior, using <code>and</code> for the ranges"],
-              ["<code>warmup3.py</code>", "Prints five given boolean expressions, with a comment on each line that explains the result"],
+              ["<code>warmup3.py</code>", "Prints three given boolean expressions, with a comment on each line that explains the result"],
               ["<code>warmup4.py</code>", "Asks for a number and prints its sign and whether it is even or odd, with two separate blocks"],
               ["<code>mini_project.py</code>", "The Day Planner: a day and a time of day give at least 9 different suggestions, with <code>.lower()</code> and a fallback"]
             ]
@@ -437,23 +448,23 @@ CTD.registerWeek({
     {
       title: "Which one runs first?",
       concept: "Precedence",
-      code: 'print(False and False or True)\nprint(False and (False or True))\nprint(not False and False)',
-      output: "True\nFalse\nFalse",
+      code: 'print(False and False or True)\nprint(False and (False or True))\nprint(True and not False)',
+      output: "True\nFalse\nTrue",
       explain: [
         "Line 1: <code>and</code> runs before <code>or</code>. <code>False and False</code> is False, and <code>False or True</code> is True.",
         "Line 2: the parentheses run first. <code>False or True</code> is True, and <code>False and True</code> is False.",
-        "Line 3: <code>not</code> runs first. <code>not False</code> is True, and <code>True and False</code> is False."
+        "Line 3: <code>not</code> runs first. <code>not False</code> is True, and <code>True and True</code> is True."
       ]
     },
     {
-      title: "Yes or yes?",
+      title: "Cat or cat?",
       concept: "Normalizing input",
-      code: 'answer = input("Continue? (yes/no) ")\n\nif answer == "yes":\n    print("Continuing.")\nelse:\n    print("Stopping.")',
-      input: "Yes",
-      output: "Continue? (yes/no) Yes\nStopping.",
+      code: 'pet = input("Do you have a cat or a dog? ")\n\nif pet == "cat":\n    print("Cats like to sleep in the sun.")\nelse:\n    print("Dogs like to go for walks.")',
+      input: "Cat",
+      output: "Do you have a cat or a dog? Cat\nDogs like to go for walks.",
       explain: [
-        "The user typed <code>\"Yes\"</code> with a capital Y. <code>\"Yes\" == \"yes\"</code> is False, because uppercase and lowercase letters are different characters.",
-        "Add <code>.lower()</code> after <code>input(...)</code> on line 1. Then \"Yes\", \"YES\", and \"yes\" all become \"yes\"."
+        "The user typed <code>\"Cat\"</code> with a capital C. <code>\"Cat\" == \"cat\"</code> is False, because uppercase and lowercase letters are different characters.",
+        "Add <code>.lower()</code> after <code>input(...)</code> on line 1. Then \"Cat\", \"CAT\", and \"cat\" all become \"cat\"."
       ]
     },
     {
@@ -675,6 +686,8 @@ CTD.registerWeek({
   // ------------------------------------------------------------------
   bugClinic: {
     commonProblems: [
+      { q: "In <code>read_first.txt</code>, did you explain <em>why</em> the code prints what it prints, and not only <em>what</em> it prints? Your predictions are not graded.", tag: "Read First" },
+      { q: "Did you run each Read First program and write the real output? Did you test your fix with the same input?", tag: "Read First" },
       { q: "Does your condition use <code>==</code> (two equal signs) to compare?", tag: "= and ==" },
       { q: "Does every <code>if</code>, <code>elif</code>, and <code>else</code> line end with a colon?", tag: "SyntaxError" },
       { q: "Are the lines inside each block indented by 4 spaces, with no tabs mixed in?", tag: "IndentationError" },
@@ -689,9 +702,10 @@ CTD.registerWeek({
     submitChecklist: [
       "Your Week 2 pull request is merged (if your Week 2 work is complete), and you ran git pull origin main on main.",
       "You created the assignment-3 branch from main, and your files are in week-3/assignment-3/.",
+      "read_first.txt has four answers for Task A and four answers for Task B: your prediction, the real output, your explanation, and your fix.",
       "warmup1.py uses a score in the code and an if/elif/else chain. 90 gives A, 80 gives B, 70 gives C, 60 gives D, and 59 gives F.",
       "warmup2.py uses int(input()) and and for each range. 12 is a Child, 13 is a Teen, 17 is a Teen, 18 is an Adult, 64 is an Adult, and 65 is a Senior.",
-      "warmup3.py prints the five given expressions, with a # comment on each line that explains why. The results are False, True, False, False, and True.",
+      "warmup3.py prints the three given expressions, with a # comment on each line that explains why. The results are False, True, and True.",
       "warmup4.py uses two separate blocks and % 2. It prints two lines, and 0 prints \"0 is zero.\"",
       "mini_project.py covers at least 9 day and time combinations with different suggestions, uses .lower(), and has a fallback message.",
       "You ran git add, git commit, and git push origin assignment-3.",

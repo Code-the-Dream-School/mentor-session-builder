@@ -26,17 +26,26 @@
   functions with parameters, return values, and docstrings, scope,
   if __name__ == "__main__", open()/with, the csv module, os, datetime,
   argparse (optional), try/except/else/finally, raise, assert, isinstance,
-  guard clauses, venv/pip/requirements.txt, requests (get, params, status
+  guard clauses, venv/pip/requirements.txt, pytest (Week 8: test_ files and
+  functions, assert, reading the pytest report, success and failure paths,
+  keeping input() out of imported code), requests (get, params, status
   codes, raise_for_status, .json(), RequestException), API keys in
-  environment variables, nested JSON) + Week 10: the fetch_data /
-  process_data / display_results / main structure, {value:,} formatting,
-  and pytest basics (test_ functions, assert, running pytest).
-  NOT taught: the json module, classes, generator expressions and next(),
-  lambda (Week 9 shows it once; avoid it), pytest fixtures and parametrize,
+  environment variables, nested JSON, json.load() and testing a parsing
+  function with a saved response (Week 9)) + Week 10: the final project
+  repository (a fork of python-intro-final-project, checked with
+  git remote -v), the fetch_data / process_data / display_results / main
+  structure, fetch_data() returning [] on failure and process_data()
+  starting with "if not data: return []", {value:,} formatting,
+  json.dump() with indent=2 to save one real response, and test_main.py
+  with records copied from sample_response.json (one full record, a
+  missing field's default, and process_data([]) for a failed fetch).
+  NOT taught: other parts of the json module (dumps, loads), classes,
+  generator expressions and next(), lambda (Week 9 shows it once; avoid
+  it), pytest fixtures, parametrize, and options other than -q,
   matplotlib (Week 11).
   The live editor cannot run requests or pytest, so those slides use
   run: false with output recorded from a real run (requests 2.34.2,
-  pytest 9.2.0, Python 3.12).
+  pytest 9.2.0, Python 3.12, a virtual environment in the project folder).
 */
 CTD.registerWeek({
   course: "python-intro",
@@ -48,17 +57,19 @@ CTD.registerWeek({
     "Explore a public API in the browser and choose the fields to use before writing code",
     "Fetch data from an API, turn the response into a list of dictionaries, and wrap the request in try/except",
     "Build a CLI that accepts user input, has at least one meaningful interaction, and handles unexpected input without crashing",
-    "Write pytest tests for the function that transforms API data, using sample records instead of calling the API"
+    "Save one real API response with json.dump(), and write pytest tests for my processing function with records copied from it, without calling the API"
   ],
 
   beforeNextSession: [
-    "Finish Phase 1 (fetching and processing the data) and Phase 2 (the CLI) in main.py.",
-    "Commit after each stage. You need at least three commits: the API call, the parsing, and the CLI.",
-    "Update requirements.txt with pip freeze > requirements.txt. It must list requests.",
-    "Complete README.md: the project title, the API you used, how to install and run the program, and what the CLI does.",
-    "Push your week-10-final-project branch and open a pull request. In the description, say what you built and which API you chose.",
-    "Record your 3 to 5 minute video and paste its link in the pull request description.",
-    "Submit the pull request link with the button at the bottom of the lesson page.",
+    "Work in your fork of python-intro-final-project, not in your homework repository. Run git remote -v to check.",
+    "Finish Phase 1 (fetching and processing the data, and test_main.py) and Phase 2 (the CLI) in main.py.",
+    "In test_main.py, write at least three tests for your processing function: one complete record, a record with a missing field, and process_data([]) for a failed request. Run pytest, and make sure that all tests pass.",
+    "Commit after each stage. You need separate commits for the API call, the parsing, the tests, and the CLI.",
+    "Update requirements.txt with pip freeze > requirements.txt. It must list requests and pytest.",
+    "Complete README.md: the project title, the API you used, how to install and run the program, how to run the tests, and what the CLI does.",
+    "Push your week-10-final-project branch and open a pull request in your python-intro-final-project repository. In the description, say what you built and which API you chose.",
+    "Record your 3 to 5 minute video and paste its link in the pull request description. In the video, show one test, run pytest, and say which bug the test would catch.",
+    "Submit the pull request link with the button at the bottom of the lesson page. The link must contain python-intro-final-project.",
     "If you are stuck, post your error message in your class discussion channel on Slack."
   ],
 
@@ -70,7 +81,7 @@ CTD.registerWeek({
   plans: {
     early: [
       ["standup", 10], ["teach-plan", 10], ["teach-core", 10],
-      ["errorDetective", 10], ["bugClinic", 15], ["wrapup", 5]
+      ["teach-tests", 10], ["bugClinic", 15], ["wrapup", 5]
     ],
     mid: [
       ["standup", 10], ["teach-cli", 10], ["predict", 10],
@@ -87,7 +98,7 @@ CTD.registerWeek({
   standup: {
     prompts: [
       "Which API did you choose, and what did you finish since the last session?",
-      "What will you work on next: fetching the data, processing it, the CLI, or tests?",
+      "What will you work on next: fetching the data, processing it, the tests, or the CLI?",
       "Where are you stuck, or what are you unsure about?"
     ]
   },
@@ -112,13 +123,28 @@ CTD.registerWeek({
           table: {
             head: ["Phase", "What you build", "You are done when..."],
             rows: [
-              ["0. Plan", "Answers to five questions about your API", "You know where the records are and which fields you need."],
-              ["1. Core program", "A function that fetches the data and a function that processes it", "You can print a list of small, clean dictionaries."],
+              ["0. Plan", "Answers to five questions about your API, and your project repository", "You know where the records are and which fields you need."],
+              ["1. Core program", "A function that fetches the data, a function that processes it, and tests for the processing function", "You can print a list of small, clean dictionaries, and pytest reports that all tests pass."],
               ["2. CLI", "User input, one interaction, and readable output", "A user can ask a question and get a clear answer."]
             ]
           },
           ask: "Why should your processing function work before you start the CLI?",
           answer: "The CLI uses the list that the processing function returns. If that list is wrong, every CLI result is wrong too, and the bug is harder to find."
+        },
+        {
+          title: "Your project goes in a new repository",
+          points: [
+            "Your homework repository, <code>python-intro-homework</code>, is finished. Do not put project code there, and do not create a <code>week-10</code> folder in it.",
+            "Fork the starter repository, <code>python-intro-final-project</code>, on GitHub. Your fork is your own copy.",
+            "Clone your fork with <code>git clone</code>. Run the command in the folder that <strong>contains</strong> your homework folder, not in the homework folder itself.",
+            "Go into the new folder with <code>cd python-intro-final-project</code>, and run <code>git remote -v</code> to check where you are. You should see <code>python-intro-final-project</code>. If you see <code>python-intro-homework</code>, you are in the wrong repository."
+          ],
+          lang: "bash",
+          code: `git remote -v`,
+          output: "origin\thttps://github.com/your-username/python-intro-final-project.git (fetch)\norigin\thttps://github.com/your-username/python-intro-final-project.git (push)",
+          note: "Weeks 10 and 11 both use this repository and the <code>week-10-final-project</code> branch.",
+          ask: "Which part of the output shows that you are in the right repository?",
+          answer: "The address ends with <code>python-intro-final-project.git</code>, and it contains your own GitHub username. That means that <code>origin</code> is your fork of the starter repository."
         },
         {
           title: "Read the response before you write code",
@@ -233,7 +259,7 @@ print(data["meals"][0]["strMeal"])`,
           points: [
             "Put only the request lines inside <code>try</code>. If you wrap more code, the <code>except</code> block also catches bugs in your other functions, and you do not see their error messages.",
             "<code>requests.exceptions.RequestException</code> catches connection errors, timeouts, and bad status codes.",
-            "When the request fails, return an empty value of the same type: <code>{}</code> for a dictionary, or <code>[]</code> for a list.",
+            "When the request fails, return an empty list, <code>[]</code>. Then the rest of the program can tell the user that there are no results.",
             "To test your error handling, misspell the URL on purpose. This example uses <code>serch.php</code> instead of <code>search.php</code>."
           ],
           run: false,
@@ -250,14 +276,14 @@ def fetch_data(search_word):
         return response.json()
     except requests.exceptions.RequestException as e:
         print(f"Error: could not fetch data. {e}")
-        return {}
+        return []
 
 
 data = fetch_data("soup")
 print(data)`,
-          output: "Error: could not fetch data. 404 Client Error: Not Found for url: https://www.themealdb.com/api/json/v1/1/serch.php?s=soup\n{}",
-          ask: "After the error, <code>fetch_data()</code> returns <code>{}</code>. What should <code>main()</code> do with an empty result?",
-          answer: "It should check for the empty result and stop with a clear message, or tell the user that there are no results. The program should not crash."
+          output: "Error: could not fetch data. 404 Client Error: Not Found for url: https://www.themealdb.com/api/json/v1/1/serch.php?s=soup\n[]",
+          ask: "After the error, <code>fetch_data()</code> returns a list, <code>[]</code>. A successful request returns a dictionary. What must <code>process_data()</code> do when it receives <code>[]</code>?",
+          answer: "It must return an empty list without crashing. A list has no <code>.get()</code> method, so <code>process_data()</code> checks for empty data first. The next slide shows this check."
         },
         {
           title: "Process the data: keep the fields you need",
@@ -265,7 +291,8 @@ print(data)`,
             "This sample data is copied from a real response, so you can work without calling the API.",
             "<code>process_data()</code> gets the list, loops over it, and builds a new, smaller dictionary for each record.",
             "Use your own clear key names, such as <code>\"name\"</code> instead of <code>\"strMeal\"</code>.",
-            "<code>.get(key, default)</code> returns the default when the key is missing, so the loop does not crash with a <code>KeyError</code>."
+            "<code>.get(key, default)</code> returns the default when the key is missing, so the loop does not crash with a <code>KeyError</code>.",
+            "Lines 12 and 13 handle a failed request. <code>[]</code> is falsy, so <code>if not data:</code> is True, and the function returns <code>[]</code> before it calls <code>.get()</code>."
           ],
           code: `data = {
     "meals": [
@@ -278,6 +305,8 @@ print(data)`,
 
 def process_data(data):
     """Keep only the fields this program uses. Returns a list of dictionaries."""
+    if not data:
+        return []
     meals = data.get("meals", [])
     results = []
     for meal in meals:
@@ -290,8 +319,9 @@ def process_data(data):
 
 
 for result in process_data(data):
-    print(result)`,
-          ask: "Run the code. The second recipe shows <code>'area': None</code>, but line 18 has the default <code>\"Unknown\"</code>. Why?",
+    print(result)
+print(process_data([]))`,
+          ask: "Run the code. The second recipe shows <code>'area': None</code>, but line 20 has the default <code>\"Unknown\"</code>. Why?",
           answer: "The key <code>\"strArea\"</code> exists, and its value is <code>None</code>. <code>.get()</code> uses the default only when the key is missing. The next slide shows how to handle <code>None</code>."
         },
         {
@@ -325,86 +355,128 @@ print(meal.get("strCategory", "Unknown"))`,
       title: "Test your processing function",
       slides: [
         {
-          title: "A test is a function that uses assert",
+          title: "Save a real response with json.dump()",
           points: [
-            "A <strong>test</strong> is a function that runs your code with known input and checks the result.",
-            "<code>assert</code> checks that something is True. If it is False, Python raises an <code>AssertionError</code>. You learned <code>assert</code> in Week 8.",
-            "Test <code>process_data()</code> with sample records copied from a real response. The test does not call the API, so it is fast and gives the same result every time.",
-            "Include a record with a missing or <code>None</code> value. Bugs often happen with these records."
+            "Your tests need sample records with the same structure as the real response. Copy the records from a real response. Do not write them from memory.",
+            "<code>json.dump()</code> writes Python dictionaries and lists to a JSON file. It does the opposite of <code>json.load()</code>, which you used in Week 9.",
+            "<code>indent=2</code> puts each key on its own line, so the file is easy to read.",
+            "In your project, write a short script that calls <code>fetch_data()</code> and saves the result. Run it once. You do not need to commit the script or <code>sample_response.json</code>."
+          ],
+          code: `import json
+
+# In your project, use the real response: data = fetch_data()
+data = {
+    "meals": [
+        {"idMeal": "53487", "strMeal": "Oyster Mushroom Soup", "strCategory": "Starter", "strArea": None},
+        {"idMeal": "53234", "strMeal": "Salmon noodle soup", "strCategory": "Seafood", "strArea": "Vietnamese"},
+    ]
+}
+
+with open("sample_response.json", "w", encoding="utf-8") as file:
+    json.dump(data, file, indent=2)
+
+print("Wrote sample_response.json")`,
+          ask: "Run the code, and open <code>sample_response.json</code> below the output. How does <code>None</code> appear in the file?",
+          answer: "It appears as <code>null</code>, because JSON uses <code>null</code> for an empty value. <code>json.load()</code> turns <code>null</code> back into <code>None</code>."
+        },
+        {
+          title: "Write three tests for process_data()",
+          points: [
+            "A <strong>test</strong> is a function whose name starts with <code>test_</code>. It calls your function with known input and uses <code>assert</code> to check the result. You learned this with pytest in Week 8.",
+            "Copy two or three records from <code>sample_response.json</code> into <code>test_main.py</code>. Keep the structure of the real response, here a dictionary with a list under <code>\"meals\"</code>. Keep only the fields that <code>process_data()</code> uses.",
+            "Write at least three tests: one complete record, the record with a missing or <code>None</code> field, and <code>process_data([])</code> for a failed request.",
+            "In the live editor, lines 38 to 40 call each test. pytest calls the tests for you."
           ],
           code: `def process_data(data):
+    """Keep only the fields this program uses. Returns a list of dictionaries."""
+    if not data:
+        return []
     meals = data.get("meals") or []
     results = []
     for meal in meals:
         results.append({
             "name": meal.get("strMeal") or "Unknown",
+            "category": meal.get("strCategory") or "Unknown",
             "area": meal.get("strArea") or "Unknown",
         })
     return results
 
 
-SAMPLE = {"meals": [{"strMeal": "Black Bean soup", "strArea": None}]}
+sample_response = {
+    "meals": [
+        {"idMeal": "52955", "strMeal": "Egg Drop Soup", "strCategory": "Vegetarian", "strArea": "Chinese"},
+        {"idMeal": "53487", "strMeal": "Oyster Mushroom Soup", "strCategory": "Starter", "strArea": None},
+    ]
+}
 
 
-def test_none_area_becomes_unknown():
-    results = process_data(SAMPLE)
-    assert results[0]["area"] == "Unknown"
+def test_complete_record():
+    results = process_data(sample_response)
+    assert results[0] == {"name": "Egg Drop Soup", "category": "Vegetarian", "area": "Chinese"}
+
+
+def test_null_area_becomes_unknown():
+    results = process_data(sample_response)
+    assert results[1]["area"] == "Unknown"
+
+
+def test_failed_fetch_gives_empty_list():
+    assert process_data([]) == []
+
+
+test_complete_record()
+test_null_area_becomes_unknown()
+test_failed_fetch_gives_empty_list()
+print("All tests passed.")`,
+          ask: "Delete lines 3 and 4, the <code>if not data:</code> check, and run the code. Which test fails, and with which error?",
+          answer: "<code>test_failed_fetch_gives_empty_list()</code> fails with <code>AttributeError: 'list' object has no attribute 'get'</code>. The first two tests still pass, so only the failure path has the bug. Without this test, you would find the bug only when the network fails."
+        },
+        {
+          title: "Run your tests with pytest",
+          steps: [
+            "Activate your virtual environment. If pytest is not installed yet, run <code>pip install pytest</code>, and then run <code>pip freeze &gt; requirements.txt</code>.",
+            "Save <code>test_main.py</code> in the same folder as <code>main.py</code>. The first line imports your function: <code>from main import process_data</code>.",
+            "In the terminal, run <code>pytest -q</code>. The <code>-q</code> option shows a short report.",
+            "Add this command to your README, so that a reader knows how to run your tests."
+          ],
+          run: false,
+          code: `from main import process_data
+
+sample_response = {
+    "meals": [
+        {"idMeal": "52955", "strMeal": "Egg Drop Soup", "strCategory": "Vegetarian", "strArea": "Chinese"},
+        {"idMeal": "53487", "strMeal": "Oyster Mushroom Soup", "strCategory": "Starter", "strArea": None},
+    ]
+}
+
+
+def test_complete_record():
+    results = process_data(sample_response)
+    assert results[0] == {"name": "Egg Drop Soup", "category": "Vegetarian", "area": "Chinese"}
+
+
+def test_null_area_becomes_unknown():
+    results = process_data(sample_response)
+    assert results[1]["area"] == "Unknown"
 
 
 def test_no_matches_gives_empty_list():
     assert process_data({"meals": None}) == []
 
 
-test_none_area_becomes_unknown()
-test_no_matches_gives_empty_list()
-print("All tests passed.")`,
-          ask: "Change line 7 to <code>\"area\": meal.get(\"strArea\", \"Unknown\"),</code> and run the code. What happens?",
-          answer: "Python raises an <code>AssertionError</code> in <code>test_none_area_becomes_unknown()</code>. The test found the <code>None</code> bug before a user did."
-        },
-        {
-          title: "Run your tests with pytest",
-          steps: [
-            "Activate your virtual environment. Install pytest with <code>pip install pytest</code>, and then run <code>pip freeze &gt; requirements.txt</code>.",
-            "Create a file named <code>test_main.py</code> in the same folder as <code>main.py</code>.",
-            "Import your function: <code>from main import process_data</code>.",
-            "Start the name of every test function with <code>test_</code>. pytest finds these functions and runs them for you.",
-            "In the terminal, run <code>pytest -q</code>. The <code>-q</code> option shows a short report."
-          ],
-          note: "Your <code>main.py</code> uses <code>if __name__ == \"__main__\":</code>, so importing it does not start your CLI.",
-          run: false,
-          code: `from main import process_data
-
-SAMPLE = {
-    "meals": [
-        {"idMeal": "52973", "strMeal": "Leblebi Soup", "strCategory": "Vegetarian", "strArea": "Tunisian"},
-        {"idMeal": "53546", "strMeal": "Black Bean soup", "strCategory": "Starter", "strArea": None},
-    ]
-}
-
-
-def test_keeps_only_chosen_fields():
-    results = process_data(SAMPLE)
-    assert results[0] == {"name": "Leblebi Soup", "category": "Vegetarian", "area": "Tunisian"}
-
-
-def test_null_area_becomes_unknown():
-    results = process_data(SAMPLE)
-    assert results[1]["area"] == "Unknown"
-
-
-def test_no_matches_gives_empty_list():
-    assert process_data({"meals": None}) == []`,
-          output: "...                                                                      [100%]\n3 passed in 0.01s",
-          ask: "Each dot in the output stands for one test that passed. What do you think a failing test shows instead of a dot?",
-          answer: "It shows the letter <code>F</code>, and then a report about the failure. The next slide shows one."
+def test_failed_fetch_gives_empty_list():
+    assert process_data([]) == []`,
+          output: "....                                                                     [100%]\n4 passed in 0.06s",
+          ask: "Each dot stands for one test that passed. How many tests ran, and what does the third test check?",
+          answer: "Four tests ran, and all four passed. The third test checks a search with no matches. TheMealDB returns <code>{\"meals\": null}</code> in that case."
         },
         {
           title: "Read a failing test",
           points: [
-            "Here, line 9 of <code>main.py</code> uses <code>.get(\"strArea\", \"Unknown\")</code>, so it keeps <code>None</code> values.",
-            "Read the report from the bottom up, as you read an error message. The summary line names the test that failed.",
-            "The line that starts with <code>&gt;</code> is the <code>assert</code> that failed. The line that starts with <code>E</code> shows the two values that Python compared.",
-            "<code>assert None == 'Unknown'</code> means that your function returned <code>None</code>, and the test expected <code>'Unknown'</code>."
+            "In this <code>main.py</code>, the <code>if not data:</code> check was removed from <code>process_data()</code>. The function starts on line 17 of the file.",
+            "Read the report from the bottom up. The summary line says <code>1 failed, 3 passed</code>, and the short summary names the test that failed.",
+            "The report has two parts. The first part shows the test line that called <code>process_data([])</code>. The second part shows the line in <code>main.py</code> that raised the error.",
+            "The line that starts with <code>E</code> is the error. <code>main.py:19</code> means line 19 of <code>main.py</code>."
           ],
           run: false,
           code: `def process_data(data):
@@ -415,12 +487,29 @@ def test_no_matches_gives_empty_list():
         results.append({
             "name": meal.get("strMeal") or "Unknown",
             "category": meal.get("strCategory") or "Unknown",
-            "area": meal.get("strArea", "Unknown"),
+            "area": meal.get("strArea") or "Unknown",
         })
     return results`,
-          output: ".F.                                                                      [100%]\n=================================== FAILURES ===================================\n________________________ test_null_area_becomes_unknown ________________________\n\n    def test_null_area_becomes_unknown():\n        results = process_data(SAMPLE)\n>       assert results[1][\"area\"] == \"Unknown\"\nE       AssertionError: assert None == 'Unknown'\n\ntest_main.py:18: AssertionError\n=========================== short test summary info ============================\nFAILED test_main.py::test_null_area_becomes_unknown - AssertionError: assert ...\n1 failed, 2 passed in 0.03s",
-          ask: "Which line of <code>main.py</code> needs to change, and how?",
-          answer: "Line 9 does. Change it to <code>\"area\": meal.get(\"strArea\") or \"Unknown\",</code> and run <code>pytest -q</code> again."
+          output: "...F                                                                     [100%]\n=================================== FAILURES ===================================\n______________________ test_failed_fetch_gives_empty_list ______________________\n\n    def test_failed_fetch_gives_empty_list():\n>       assert process_data([]) == []\n               ^^^^^^^^^^^^^^^^\n\ntest_main.py:26: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ndata = []\n\n    def process_data(data):\n        \"\"\"Keep only the fields this program uses. Returns a list of dictionaries.\"\"\"\n>       meals = data.get(\"meals\") or []\n                ^^^^^^^^\nE       AttributeError: 'list' object has no attribute 'get'\n\nmain.py:19: AttributeError\n=========================== short test summary info ============================\nFAILED test_main.py::test_failed_fetch_gives_empty_list - AttributeError: 'li...\n1 failed, 3 passed in 0.05s",
+          ask: "How do you fix <code>process_data()</code>?",
+          answer: "Add the check back at the start of the function: <code>if not data:</code> and then <code>return []</code>. Then run <code>pytest -q</code> again, and all four tests pass."
+        },
+        {
+          title: "Keep your program inside main()",
+          points: [
+            "pytest imports <code>main.py</code> to test it. When Python imports a file, it runs all the code at the top level of that file.",
+            "Here, <code>input()</code> and <code>fetch_data()</code> are at the top level, so pytest stops before it runs any test.",
+            "Move this code into <code>main()</code>, and keep the <code>if __name__ == \"__main__\":</code> block from the starter repository. That code runs when you run <code>python main.py</code>, but not when pytest imports the file.",
+            "Then your tests also do not call the API when pytest imports the file."
+          ],
+          run: false,
+          code: `# The end of main.py. The functions are above these lines.
+category = input("Category to show: ").strip().lower()
+data = fetch_data("soup")
+results = process_data(data)`,
+          output: "\n==================================== ERRORS ====================================\n________________________ ERROR collecting test_main.py _________________________\ntest_main.py:1: in <module>\n    from main import process_data\nmain.py:32: in <module>\n    category = input(\"Category to show: \").strip().lower()\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n.venv/lib/python3.12/site-packages/_pytest/capture.py:229: in read\n    raise OSError(\nE   OSError: pytest: reading from stdin while output is captured!  Consider using `-s`.\n------------------------------- Captured stdout --------------------------------\nCategory to show: \n=========================== short test summary info ============================\nERROR test_main.py - OSError: pytest: reading from stdin while output is capt...\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.11s",
+          ask: "Which lines of the report show the cause of the error?",
+          answer: "<code>main.py:32</code> and the line below it show the <code>input()</code> call at the top level of <code>main.py</code>. The <code>E</code> line says that pytest cannot read input while it runs tests. Do not add <code>-s</code>. Move the code into <code>main()</code> instead."
         }
       ]
     },
@@ -433,7 +522,8 @@ def test_no_matches_gives_empty_list():
           points: [
             "Your CLI needs one interaction. Make one interaction work well before you add a second one.",
             "You can use <code>input()</code> or <code>argparse</code>. The filtering code is the same for both. This slide uses <code>input()</code>.",
-            "Use <code>.strip().lower()</code> on the input and <code>.lower()</code> on the field. Then <code>vegetarian</code> matches <code>Vegetarian</code>."
+            "Use <code>.strip().lower()</code> on the input and <code>.lower()</code> on the field. Then <code>vegetarian</code> matches <code>Vegetarian</code>.",
+            "In your project, put the filter in its own function, such as <code>filter_by_category(records, category)</code>. <code>main()</code> asks for the input and calls the function. A function that does not call <code>input()</code> is easy to test."
           ],
           table: {
             head: ["Interaction", "Example with recipes"],
@@ -600,6 +690,26 @@ print(matches)`,
         "Python does not raise an error. The user sees no results, which is confusing.",
         "To fix it, compare lowercase on both sides: <code>r[\"area\"].lower() == query.lower()</code>."
       ]
+    },
+    {
+      title: "What json.dump() writes",
+      concept: "Python values in a JSON file",
+      code: `import json
+
+meal = {"strMeal": "Black Bean soup", "strArea": None, "favorite": True, "servings": 4}
+
+with open("meal.json", "w", encoding="utf-8") as file:
+    json.dump(meal, file, indent=2)
+
+with open("meal.json", encoding="utf-8") as file:
+    print(file.read())`,
+      output: "{\n  \"strMeal\": \"Black Bean soup\",\n  \"strArea\": null,\n  \"favorite\": true,\n  \"servings\": 4\n}",
+      explain: [
+        "<code>json.dump()</code> writes the dictionary as JSON text. <code>indent=2</code> puts each key on its own line, with two spaces in front.",
+        "<code>None</code> becomes <code>null</code>, and <code>True</code> becomes <code>true</code>. JSON spells these values in lowercase.",
+        "JSON always uses double quotation marks around strings.",
+        "Numbers stay numbers. <code>4</code> has no quotation marks."
+      ]
     }
   ],
 
@@ -693,6 +803,36 @@ print(process_data(data))`,
       takeaway: "Test your program with a search that matches nothing. Many APIs return <code>null</code>, an empty list, or a different shape when there are no results."
     },
     {
+      title: "The request failed",
+      code: `def process_data(data):
+    meals = data.get("meals") or []
+    results = []
+    for meal in meals:
+        results.append(meal.get("strMeal"))
+    return results
+
+
+data = []  # fetch_data() returns [] when the request fails
+print(process_data(data))`,
+      traceback: "Traceback (most recent call last):\n  File \"main.py\", line 10, in <module>\n    print(process_data(data))\n          ^^^^^^^^^^^^^^^^^^\n  File \"main.py\", line 2, in process_data\n    meals = data.get(\"meals\") or []\n            ^^^^^^^^\nAttributeError: 'list' object has no attribute 'get'",
+      where: 2,
+      what: "AttributeError",
+      why: "When the request fails, <code>fetch_data()</code> returns an empty list. A successful request returns a dictionary, so <code>process_data()</code> calls <code>.get()</code>. A list has no <code>.get()</code> method.",
+      fix: `def process_data(data):
+    if not data:
+        return []
+    meals = data.get("meals") or []
+    results = []
+    for meal in meals:
+        results.append(meal.get("strMeal"))
+    return results
+
+
+data = []  # fetch_data() returns [] when the request fails
+print(process_data(data))`,
+      takeaway: "Your program works with real data, but it crashes when the network fails. The test <code>process_data([])</code> in <code>test_main.py</code> finds this bug before a user does."
+    },
+    {
       title: "Not a number",
       code: `names = ["Leblebi Soup", "Egg Drop Soup", "Split Pea Soup"]
 count = int(input("How many recipes do you want to see? "))
@@ -779,8 +919,7 @@ process_data(data)`,
       requirements: [
         "Tests <code>process_data()</code> with sample records copied from a real response",
         "Does <strong>not</strong> call the API",
-        "Checks the actual field values, not only how many results there are",
-        "Includes a record with a missing or <code>None</code> value"
+        "Has at least three tests: every field of one complete record, the default for a missing field, and <code>process_data([])</code> for a failed request"
       ],
       run: false,
       code: `from main import fetch_data, process_data
@@ -800,12 +939,12 @@ def test_program_works():
         {
           lines: [7],
           title: "It checks only the number of results",
-          detail: "This test passes even if every field is wrong or <code>None</code>. Check real values, for example <code>assert results[0][\"name\"] == \"Leblebi Soup\"</code>."
+          detail: "This test passes even if every field is wrong or <code>None</code>. Compare one whole record, for example <code>assert results[0] == {\"name\": \"Leblebi Soup\", \"category\": \"Vegetarian\", \"area\": \"Tunisian\"}</code>."
         },
         {
           lines: [4, 5, 6, 7],
-          title: "It does not test a missing or None value",
-          detail: "The bugs in a processing function usually happen with incomplete records. Add a sample record with <code>\"strArea\": None</code>, and check that the result is your default."
+          title: "Two required tests are missing",
+          detail: "There is no test for a record with a missing or <code>None</code> field, and no test for <code>process_data([])</code>. Add a sample record with <code>\"strArea\": None</code> and check your default. Then add a test for the empty list that <code>fetch_data()</code> returns when the request fails."
         }
       ],
       strengths: [
@@ -813,6 +952,64 @@ def test_program_works():
         "It imports the functions from <code>main.py</code> instead of copying them."
       ],
       followUp: "This test passed. Does that prove that <code>process_data()</code> is correct? Which sample record would you add first?"
+    },
+    {
+      title: "The tests with invented records",
+      section: "Testing the processing function",
+      request: "Write pytest tests for my process_data() function. It uses .get() with the default \"Unknown\" for each field.",
+      requirements: [
+        "The sample records are copied from a real saved response, so they have the real structure and the real values",
+        "One test checks every field of one complete record",
+        "One test checks the default for a missing or <code>None</code> field",
+        "One test checks <code>process_data([])</code> for a failed request"
+      ],
+      run: false,
+      code: `from main import process_data
+
+SAMPLE = {
+    "meals": [
+        {"strMeal": "Tomato Soup", "strCategory": "Vegetarian", "strArea": "Italian"},
+        {"strMeal": "Lentil Soup", "strCategory": "Vegetarian"},
+    ]
+}
+
+
+def test_first_meal_name():
+    results = process_data(SAMPLE)
+    assert results[0]["name"] == "Tomato Soup"
+
+
+def test_missing_area():
+    results = process_data(SAMPLE)
+    assert results[1]["area"] == "Unknown"
+
+
+def test_two_results():
+    assert len(process_data(SAMPLE)) == 2`,
+      sampleOutput: "...                                                                      [100%]\n3 passed in 0.01s",
+      issues: [
+        {
+          lines: [3, 4, 5, 6, 7, 8, 16, 17, 18],
+          title: "The AI invented the records",
+          detail: "The AI did not see your saved response. In the real response, a missing area is <code>\"strArea\": null</code>, and the key is still there. This test leaves the key out, so it passes. With real data, <code>.get(\"strArea\", \"Unknown\")</code> returns <code>None</code>, and the program shows <code>None</code>. Copy the records from <code>sample_response.json</code> instead."
+        },
+        {
+          lines: [11, 12, 13],
+          title: "It checks only one field",
+          detail: "A wrong key name for the category or the area would still pass. Compare the whole first record with a dictionary that has every field."
+        },
+        {
+          lines: [21, 22],
+          title: "There is no test for a failed request",
+          detail: "When the request fails, <code>fetch_data()</code> returns <code>[]</code>. Add <code>assert process_data([]) == []</code>."
+        }
+      ],
+      strengths: [
+        "The sample keeps the <code>\"meals\"</code> structure of the real response.",
+        "No test calls the API, and every test name starts with <code>test_</code>.",
+        "It includes a record with a missing field."
+      ],
+      followUp: "All three tests passed, but the real program still shows <code>None</code>. What does that tell you about where sample data should come from?"
     },
     {
       title: "The lookup that crashes",
@@ -865,28 +1062,32 @@ print(match)`,
   // ------------------------------------------------------------------
   bugClinic: {
     commonProblems: [
-      { q: "Is your virtual environment active? Look for <code>(.venv)</code> at the start of the terminal prompt before you run <code>pip</code> or <code>python</code>.", tag: "ModuleNotFoundError" },
+      { q: "Does <code>git remote -v</code> show <code>python-intro-final-project</code>? Your project does not go in your homework repository.", tag: "Repository" },
+      { q: "Is your virtual environment active? Look for <code>(.venv)</code> at the start of the terminal prompt before you run <code>pip</code>, <code>python</code>, or <code>pytest</code>.", tag: "ModuleNotFoundError" },
       { q: "If your API needs a key, is the environment variable set in <strong>this</strong> terminal? A missing key gives a 401 error.", tag: "401" },
       { q: "Did you print <code>type(data)</code> and <code>data.keys()</code> to find where the list of records is?", tag: "Response shape" },
       { q: "Does your loop go over the list of records, and not over the top-level dictionary?", tag: "AttributeError" },
-      { q: "Do you use square brackets for a field that can be missing? Use <code>.get()</code>.", tag: "KeyError" },
-      { q: "Can a value be <code>None</code>? <code>.get(key, default)</code> does not replace <code>None</code>. Use <code>.get(key) or default</code>.", tag: "None values" },
+      { q: "Do you use square brackets for a field that can be missing? Use <code>.get()</code>. Can a value be <code>None</code>? Use <code>.get(key) or default</code>.", tag: "KeyError / None" },
+      { q: "Does <code>fetch_data()</code> return <code>[]</code> when the request fails, and does <code>process_data()</code> start with <code>if not data: return []</code>?", tag: "Failed request" },
       { q: "Does each function that should return data have a <code>return</code> line after the loop, and not inside it?", tag: "NoneType" },
-      { q: "Does your <code>try</code> block wrap only the request lines, and does the <code>except</code> block return an empty value?", tag: "Error handling" },
       { q: "Do you use <code>.strip()</code> and <code>.lower()</code> on both sides of a comparison? Is <code>int(input())</code> inside <code>try/except ValueError</code>?", tag: "CLI input" },
-      { q: "Does your test call the API? Use sample records copied from a real response instead.", tag: "pytest" }
+      { q: "Did you copy your sample records from <code>sample_response.json</code>? Records that you write from memory can have a different structure, so the tests pass and the real program fails.", tag: "Sample data" },
+      { q: "Does pytest stop with <code>OSError: pytest: reading from stdin</code>? Move <code>input()</code> and the <code>fetch_data()</code> call into <code>main()</code>.", tag: "pytest import" },
+      { q: "Does pytest say <code>no tests ran</code>? The file name and every test function name must start with <code>test_</code>. Does a test call the API? Use sample records instead.", tag: "pytest" }
     ],
     submitChecklist: [
+      "Your project is in your fork of python-intro-final-project, on the week-10-final-project branch.",
       "Your program fetches data with requests, calls raise_for_status(), and returns the data.",
       "A connection error or a bad status code shows a clear message, not a traceback.",
-      "Your processing function returns a list of dictionaries with only the fields you use.",
+      "Your processing function takes the response as a parameter, does not call the API, and returns a list of dictionaries with only the fields you use.",
       "Fetching, processing, and displaying are in separate functions with parameters and return values.",
-      "The CLI accepts input and has at least one interaction: filter, look up, or compare.",
-      "Results are printed with labels, not as raw dictionaries.",
+      "test_main.py has at least three tests with records copied from a real response: one complete record, a missing field, and the empty result from a failed request. No test calls the API, and pytest reports that all tests pass.",
+      "The CLI accepts input and has at least one interaction: filter, look up, or compare. Results are printed with labels, not as raw dictionaries.",
       "Empty input, no matches, and a word instead of a number do not crash the program.",
       "If your API needs a key, the key is in an environment variable and not in your code.",
-      "main.py, requirements.txt (with requests), and README.md (title, API, how to install and run, CLI description) are in the repository.",
-      "Your branch is week-10-final-project, you have at least three commits, and the pull request description says what you built, which API you used, and has your video link."
+      "requirements.txt lists requests and pytest. README.md has the title, the API, how to install and run the program, how to run the tests, and what the CLI does.",
+      "You have separate commits for the API call, the parsing, the tests, and the CLI.",
+      "The pull request description says what you built and which API you used, and it has your video link. The video shows one test and the bug that it would catch."
     ]
   }
 });

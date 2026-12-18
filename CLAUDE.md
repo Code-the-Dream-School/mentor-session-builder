@@ -13,6 +13,7 @@ Rules (details in MAINTAINING.md):
 - Use only concepts taught by that week (see the comment at the top of each week file).
 - Never invent output. Run `python3 tools/check_week.py <week file>` and fix every ERROR before
   publishing. Check `lang: "bash"` and `run: false` examples by hand.
+- Never reproduce a graded "Read First" task's code, data, scenario, or answer in session content.
 - No student roles or name-based features. Group membership changes week to week.
 - Keep the design minimal. Accessibility (WCAG AA) comes before the brand kit.
 - No build step: plain HTML, CSS, and JavaScript.

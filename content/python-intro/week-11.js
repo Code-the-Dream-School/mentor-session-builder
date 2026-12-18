@@ -23,17 +23,26 @@
   loops, list comprehensions, functions, if __name__ == "__main__",
   open()/with, csv reader/DictReader/writer/DictWriter with newline="",
   os (getcwd, path.exists, path.join, listdir), datetime (now, strftime),
-  argparse, try/except, assert, venv/pip/requirements.txt, requests,
+  argparse, try/except, assert, venv/pip/requirements.txt, pytest
+  (Week 8), requests, json.load() (Week 9) and json.dump() (Week 10),
   the fetch_data / process_data / display_results / main structure,
-  {value:,}, pytest basics) + Week 11: matplotlib.pyplot (bar, xlabel,
-  ylabel, title, xticks(rotation, ha), tight_layout, savefig, show) and a
-  per-field cleaning framework (.get() defaults, try/except
-  (ValueError, TypeError) conversion, skip or fill).
-  NOT taught: the json module, classes, lambda, generator expressions,
-  pandas, other matplotlib chart types or styling, plt.close().
-  The live editor cannot run matplotlib, so those slides use run: false
-  with output recorded from a real run (matplotlib 3.11.2, Python 3.12).
-  The csv examples run in the editor, which shows the files they create.
+  {value:,}, test_main.py with tests for process_data() (Week 10), the
+  python-intro-final-project repository and week-10-final-project branch)
+  + Week 11: matplotlib.pyplot (bar, xlabel, ylabel, title,
+  xticks(rotation, ha), tight_layout, savefig, show), a per-field cleaning
+  framework (.get() defaults, try/except (ValueError, TypeError)
+  conversion, skip or fill), and testing the extension: a data function
+  (chart data for Option A, cleaning for Option B) tested with at least
+  three pytest tests in test_main.py, separate from the drawing or export
+  function, which students check by opening the PNG or CSV file.
+  NOT taught: other parts of the json module, classes, lambda, generator
+  expressions, pandas, other matplotlib chart types or styling,
+  plt.close(), pytest fixtures and parametrize, testing image or CSV files.
+  The live editor cannot run matplotlib or pytest, so those slides use
+  run: false with output recorded from a real run (matplotlib 3.11.2,
+  pytest 9.2.0, Python 3.12). The csv examples run in the editor, which
+  shows the files they create. Test slides that run in the editor call
+  each test function at the bottom, because the editor has no pytest.
 */
 CTD.registerWeek({
   course: "python-intro",
@@ -44,18 +53,23 @@ CTD.registerWeek({
   objectives: [
     "Extend my Week 10 project with a new feature from one track",
     "(Option A) Build a chart from my API data with matplotlib, label it, and save it as a PNG file",
-    "(Option B) Clean fields from my API data and export the results to a CSV file with csv.DictWriter"
+    "(Option B) Clean fields from my API data and export the results to a CSV file with csv.DictWriter",
+    "Write at least three pytest tests for the function that prepares my chart data or cleans my data"
   ],
 
   beforeNextSession: [
+    "Keep working in your python-intro-final-project repository, on the week-10-final-project branch. Run git remote -v to check.",
     "Choose one track, Option A or Option B, and put the extension code in its own functions.",
     "Use at least one standard library module besides csv, such as os or datetime.",
+    "Add at least three tests for your extension's data function to test_main.py, next to your Week 10 tests. Option A: a normal case, an empty list, and one more risk. Option B: one test for each cleaning decision.",
+    "Run pytest, and make sure that all tests from both weeks pass.",
     "Option A: commit the chart's PNG file, add matplotlib to requirements.txt, and add a ## Visualization section to README.md.",
     "Option B: commit a sample CSV file, and add a ## Data Cleaning Decisions section to README.md.",
     "Update README.md with your extension track, your written explanation, and your video link.",
     "Commit in small steps. Do not squash your Week 10 commits. Push to your branch to update your pull request.",
-    "Record a 2 to 4 minute video of your running project. Add the link to the pull request description and to README.md.",
+    "Record a 2 to 4 minute video of your running project. Explain one decision, show the test that checks it, and run pytest. Add the link to the pull request description and to README.md.",
     "In the pull request description, say which option you chose and what the extension adds.",
+    "Submit the link to your python-intro-final-project repository with the button at the bottom of the lesson page. This week, you submit a repository link, not a pull request link.",
     "If you are stuck, post your error message in your class discussion channel on Slack."
   ],
 
@@ -66,12 +80,12 @@ CTD.registerWeek({
   // ------------------------------------------------------------------
   plans: {
     early: [
-      ["standup", 10], ["teach-chart", 10], ["teach-pipeline", 10],
-      ["predict", 10], ["bugClinic", 15], ["wrapup", 5]
+      ["standup", 10], ["teach-track", 5], ["teach-chart", 10],
+      ["teach-pipeline", 10], ["teach-testing", 10], ["bugClinic", 10], ["wrapup", 5]
     ],
     mid: [
-      ["standup", 10], ["teach-track", 5], ["errorDetective", 10],
-      ["aiReview", 15], ["bugClinic", 15], ["wrapup", 5]
+      ["standup", 10], ["teach-testing", 10], ["errorDetective", 10],
+      ["aiReview", 15], ["bugClinic", 10], ["wrapup", 5]
     ],
     late: [
       ["standup", 10], ["bugClinic", 40], ["wrapup", 10]
@@ -84,7 +98,7 @@ CTD.registerWeek({
   standup: {
     prompts: [
       "Which track did you choose, Option A or Option B? What did you finish since the last session?",
-      "What will you work on next?",
+      "What will you work on next: the extension, its tests, the README, or the video?",
       "Where are you stuck, or what are you unsure about?"
     ]
   },
@@ -111,6 +125,7 @@ CTD.registerWeek({
               ["What you build", "A bar chart that answers a question about your data", "A function that cleans your data, and a CSV export"],
               ["New tool", "<code>matplotlib</code>, a new library", "None. You used <code>csv.DictWriter</code> in Week 7."],
               ["What you submit", "A PNG file of the chart", "A sample CSV file"],
+              ["What you test", "The function that prepares the chart data", "The cleaning function: one test for each decision"],
               ["README section", "<code>## Visualization</code>", "<code>## Data Cleaning Decisions</code>"]
             ]
           },
@@ -123,8 +138,10 @@ CTD.registerWeek({
             "Your Week 10 program runs from start to finish without errors.",
             "Your fetch function returns data from your API.",
             "Your processing function returns a list of dictionaries with the fields you need.",
+            "pytest runs your Week 10 tests in <code>test_main.py</code>, and they all pass.",
             "Your CLI accepts user input and displays results.",
-            "All Week 10 work is committed, and your pull request is open."
+            "All Week 10 work is committed, and your pull request is open.",
+            "<code>git remote -v</code> shows <code>python-intro-final-project</code>. Your project is not in your homework repository."
           ],
           ask: "Why should you fix Week 10 problems before you start the extension?",
           answer: "The extension uses the data from your processing function. If that data is wrong, the chart or the CSV file is wrong too, and the bug is harder to find."
@@ -134,8 +151,9 @@ CTD.registerWeek({
           points: [
             "Put the extension code in its own functions, with parameters and return values. Call those functions from <code>main()</code>.",
             "Use at least one standard library module besides <code>csv</code>. For example, use <code>datetime</code> to add the date to a file name, or <code>os</code> to work with file paths.",
+            "Add at least three pytest tests for your extension's data function to <code>test_main.py</code>. Keep your Week 10 tests.",
             "Commit in small steps, and do not squash your Week 10 commits.",
-            "Record a 2 to 4 minute video. Run the whole project, show your chart or CSV file, and explain one decision you made."
+            "Record a 2 to 4 minute video. Run the whole project, show your chart or CSV file, and explain one decision you made. Then show the test that checks that decision, and run pytest."
           ],
           code: `import os
 from datetime import datetime
@@ -198,7 +216,7 @@ print("Saved tea_chart.png")`,
           points: [
             "<code>plt.bar()</code> needs two lists: the labels and the values.",
             "Your data is a list of dictionaries. When each record already has a number, use list comprehensions, such as <code>[r[\"name\"] for r in records]</code>.",
-            "When you need to count records, write a separate counting function. Keep the chart function for drawing only.",
+            "When you need to count records, write a separate counting function. Keep the chart function for drawing only. The counting function is the data function that you test.",
             "Clean and filter the data in your processing function, not in the chart code."
           ],
           code: `records = [
@@ -217,7 +235,7 @@ def count_by_field(records, field):
     """Count how many records have each value of field. Returns a dictionary."""
     counts = {}
     for record in records:
-        value = record[field]
+        value = record.get(field) or "Unknown"
         counts[value] = counts.get(value, 0) + 1
     return counts
 
@@ -335,7 +353,7 @@ print([to_int(v) for v in values])`,
             "Put all cleaning steps in one function. It takes the raw records and returns a <strong>new</strong> list. It does not change the original records.",
             "This function skips a recipe with no name or no valid id, because those rows are not useful.",
             "It fills a missing category or area with <code>\"Unknown\"</code>, because the rest of the recipe is still useful.",
-            "Write each decision and its reason in your README."
+            "Write each decision and its reason in your README. Then write one test for each decision."
           ],
           code: `def to_int(value):
     """Convert value to an int. Returns None if it cannot be converted."""
@@ -415,6 +433,187 @@ with open(filename) as f:
     print(f.read())`,
           ask: "Delete line 14, <code>writer.writeheader()</code>, and run the code. What is missing from the file?",
           answer: "The header row, <code>id,name,category,area</code>, is missing. A spreadsheet would then treat the first recipe as the column names."
+        }
+      ]
+    },
+    {
+      id: "testing",
+      title: "Test your extension",
+      slides: [
+        {
+          title: "Test the data, not the picture",
+          points: [
+            "Split your extension into two functions. The <strong>data function</strong> prepares the numbers or the clean records. The second function draws the chart or writes the CSV file.",
+            "Test the data function with pytest. Check the second function by opening the PNG or CSV file and reading it.",
+            "A chart with a wrong count still looks like a good chart. You cannot find the wrong number by looking at the picture.",
+            "Add the new tests to <code>test_main.py</code>, next to your Week 10 tests. Write the sample records by hand, so that you can work out the right answer yourself."
+          ],
+          table: {
+            head: ["", "Option A: Visualization", "Option B: Data pipeline"],
+            rows: [
+              ["Data function to test", "<code>count_by_field(records, field)</code>", "<code>clean_data(meals)</code>"],
+              ["What the tests check", "A normal case, an empty list, and one more risk", "One test for each cleaning decision in your README"],
+              ["How many tests", "At least three", "At least three, and one for each decision"],
+              ["Check by looking", "<code>make_chart()</code>: open the PNG file", "<code>export_to_csv()</code>: open the CSV file"]
+            ]
+          },
+          ask: "A test checks <code>os.path.exists(\"chart.png\")</code>. Why is that test not enough?",
+          answer: "It checks only that a file exists. The chart can show the wrong counts, and the test still passes."
+        },
+        {
+          title: "Option A: test the chart data",
+          points: [
+            "Test three cases: a normal case with values that you can count by hand, an empty list, and one more case that could go wrong with your data.",
+            "Here, the third case is a record with no category. Other risks are a tie, or more records than a top 10 chart shows.",
+            "In the live editor, lines 33 to 35 call each test. pytest calls the tests for you."
+          ],
+          code: `def count_by_field(records, field):
+    """Count how many records have each value of field. Returns a dictionary."""
+    counts = {}
+    for record in records:
+        value = record.get(field) or "Unknown"
+        counts[value] = counts.get(value, 0) + 1
+    return counts
+
+
+SAMPLE_RECORDS = [
+    {"name": "Leblebi Soup", "category": "Vegetarian"},
+    {"name": "Egg Drop Soup", "category": "Vegetarian"},
+    {"name": "Hot and Sour Soup", "category": "Pork"},
+    {"name": "Mystery Soup"},
+]
+
+
+def test_counts_each_category():
+    counts = count_by_field(SAMPLE_RECORDS, "category")
+    assert counts["Vegetarian"] == 2
+    assert counts["Pork"] == 1
+
+
+def test_missing_field_counts_as_unknown():
+    counts = count_by_field(SAMPLE_RECORDS, "category")
+    assert counts["Unknown"] == 1
+
+
+def test_empty_list_gives_empty_dict():
+    assert count_by_field([], "category") == {}
+
+
+test_counts_each_category()
+test_missing_field_counts_as_unknown()
+test_empty_list_gives_empty_dict()
+print("All tests passed.")`,
+          ask: "Change line 5 to <code>value = record[field]</code> and run the code. Which test fails, and why?",
+          answer: "The first test already fails with <code>KeyError: 'category'</code>. \"Mystery Soup\" has no category, and <code>count_by_field()</code> crashes before it can return any counts. The record with the missing field found the bug."
+        },
+        {
+          title: "Option B: one test for each cleaning decision",
+          points: [
+            "Each cleaning decision is a rule, such as \"skip a recipe with no name\". Write one test for each rule in your <code>## Data Cleaning Decisions</code> section.",
+            "Each test passes in a few records that you write by hand, with exactly the problem that the rule handles.",
+            "Then your tests and your README describe the same rules. The tests show that the code does what the README says.",
+            "In the live editor, lines 46 to 49 call each test."
+          ],
+          table: {
+            head: ["Decision in the README", "Test"],
+            rows: [
+              ["Skip a recipe with no name.", "<code>test_skips_recipe_without_name</code>"],
+              ["Skip a recipe whose id is not a number.", "<code>test_skips_recipe_with_invalid_id</code>"],
+              ["Convert the id to an integer.", "<code>test_converts_id_to_int</code>"],
+              ["Fill a missing area with \"Unknown\".", "<code>test_fills_missing_area</code>"]
+            ]
+          },
+          code: `def to_int(value):
+    """Convert value to an int. Returns None if it cannot be converted."""
+    try:
+        return int(value)
+    except (ValueError, TypeError):
+        return None
+
+
+def clean_data(meals):
+    """Return a new list of clean recipes. Skips recipes with no name or no valid id."""
+    cleaned = []
+    for meal in meals:
+        name = (meal.get("strMeal") or "").strip()
+        meal_id = to_int(meal.get("idMeal"))
+        if not name or meal_id is None:
+            continue
+        cleaned.append({
+            "id": meal_id,
+            "name": name,
+            "category": meal.get("strCategory") or "Unknown",
+            "area": meal.get("strArea") or "Unknown",
+        })
+    return cleaned
+
+
+def test_skips_recipe_without_name():
+    raw = [{"idMeal": "53487", "strMeal": "  ", "strCategory": "Starter", "strArea": "Thai"}]
+    assert clean_data(raw) == []
+
+
+def test_skips_recipe_with_invalid_id():
+    raw = [{"idMeal": "N/A", "strMeal": "Mystery Soup", "strCategory": "Side", "strArea": "Thai"}]
+    assert clean_data(raw) == []
+
+
+def test_converts_id_to_int():
+    raw = [{"idMeal": "52973", "strMeal": "Leblebi Soup", "strCategory": "Vegetarian", "strArea": "Tunisian"}]
+    assert clean_data(raw)[0]["id"] == 52973
+
+
+def test_fills_missing_area():
+    raw = [{"idMeal": "53546", "strMeal": "Black Bean soup", "strCategory": "Starter", "strArea": None}]
+    assert clean_data(raw)[0]["area"] == "Unknown"
+
+
+test_skips_recipe_without_name()
+test_skips_recipe_with_invalid_id()
+test_converts_id_to_int()
+test_fills_missing_area()
+print("All tests passed.")`,
+          ask: "On line 21, delete <code>or \"Unknown\"</code> and run the code. Which test fails?",
+          answer: "<code>test_fills_missing_area()</code> fails with an <code>AssertionError</code>, because the area is now <code>None</code>. The other three tests still pass, because each test checks only one rule."
+        },
+        {
+          title: "Run all your tests",
+          points: [
+            "Import the new data function at the top of <code>test_main.py</code>, next to <code>process_data</code>.",
+            "Run <code>pytest -q</code>. The report includes your Week 10 tests and your new tests. All of them must pass.",
+            "If a Week 10 test fails now, your extension changed something in your Week 10 code. Fix that first.",
+            "Option A: keep the <code>matplotlib</code> calls inside <code>make_chart()</code>. pytest imports <code>main.py</code>, so chart code at the top level runs every time you run your tests."
+          ],
+          run: false,
+          code: `from main import process_data, count_by_field
+
+# Your Week 10 tests stay here.
+
+SAMPLE_RECORDS = [
+    {"name": "Leblebi Soup", "category": "Vegetarian"},
+    {"name": "Egg Drop Soup", "category": "Vegetarian"},
+    {"name": "Hot and Sour Soup", "category": "Pork"},
+    {"name": "Mystery Soup"},
+]
+
+
+def test_counts_each_category():
+    counts = count_by_field(SAMPLE_RECORDS, "category")
+    assert counts["Vegetarian"] == 2
+    assert counts["Pork"] == 1
+
+
+def test_missing_field_counts_as_unknown():
+    counts = count_by_field(SAMPLE_RECORDS, "category")
+    assert counts["Unknown"] == 1
+
+
+def test_empty_list_gives_empty_dict():
+    assert count_by_field([], "category") == {}`,
+          output: ".......                                                                  [100%]\n7 passed in 0.41s",
+          note: "This project has four Week 10 tests and three Option A tests.",
+          ask: "In your video, you show one test and run pytest. Which test would you show if you explained why a recipe with no category counts as \"Unknown\"?",
+          answer: "Show <code>test_missing_field_counts_as_unknown()</code>, because it checks that decision. Then run <code>pytest -q</code> to show that it passes."
         }
       ]
     }
@@ -742,6 +941,110 @@ save_csv(meals)`,
         "The export is in a function with a parameter."
       ],
       followUp: "The program ran and printed a message. Which problems can you see only when you open the CSV file?"
+    },
+    {
+      title: "The test that checks the picture",
+      section: "Testing (Option A)",
+      request: "Write pytest tests for my chart code. My functions are count_by_field() and make_chart().",
+      requirements: [
+        "At least three tests for the function that prepares the chart data, not for the drawing function",
+        "A normal case with values that you can count by hand",
+        "An empty list, and one more case that could go wrong, such as a missing field",
+        "No test calls the API"
+      ],
+      run: false,
+      code: `import os
+from main import count_by_field, make_chart
+
+RECORDS = [
+    {"name": "Leblebi Soup", "category": "Vegetarian"},
+    {"name": "Egg Drop Soup", "category": "Vegetarian"},
+    {"name": "Hot and Sour Soup", "category": "Pork"},
+]
+
+
+def test_chart_is_saved():
+    counts = count_by_field(RECORDS, "category")
+    make_chart(counts, "test_chart.png")
+    assert os.path.exists("test_chart.png")
+
+
+def test_counts_is_a_dict():
+    counts = count_by_field(RECORDS, "category")
+    assert isinstance(counts, dict)`,
+      sampleOutput: "..                                                                       [100%]\n2 passed in 0.38s",
+      issues: [
+        {
+          lines: [11, 12, 13, 14],
+          title: "It tests the PNG file instead of the numbers",
+          detail: "This test passes when a file exists, even if every bar is wrong. It also writes a new PNG file each time you run pytest. Check the PNG file by opening it, and test the counts instead."
+        },
+        {
+          lines: [17, 18, 19],
+          title: "It checks only the type",
+          detail: "Any dictionary passes, even an empty one. Check the values that you can count by hand: <code>assert counts == {\"Vegetarian\": 2, \"Pork\": 1}</code>."
+        },
+        {
+          lines: [4, 5, 6, 7, 8],
+          title: "The empty list and the risky case are missing",
+          detail: "Every sample record is complete. Add a test with <code>[]</code>, and add a record with no <code>\"category\"</code> key. Then check what your function does with each one."
+        }
+      ],
+      strengths: [
+        "The sample records are written by hand, so the expected counts are easy to work out.",
+        "No test calls the API.",
+        "It imports the functions from <code>main.py</code> instead of copying them."
+      ],
+      followUp: "Both tests passed. If <code>count_by_field()</code> counted every category twice, would either test fail? Which assert would you write first?"
+    },
+    {
+      title: "Decisions without tests",
+      section: "Testing (Option B)",
+      request: "My README says: skip recipes with no name, skip recipes whose id is not a number, and fill a missing area with \"Unknown\". Write pytest tests for clean_data().",
+      requirements: [
+        "At least one test for each cleaning decision in the README",
+        "At least three tests in total",
+        "Each test passes in records with exactly the problem that the decision handles"
+      ],
+      run: false,
+      code: `from main import clean_data
+
+
+def test_clean_recipe_is_kept():
+    raw = [{"idMeal": "52973", "strMeal": "Leblebi Soup", "strCategory": "Vegetarian", "strArea": "Tunisian"}]
+    assert clean_data(raw) == [{"id": 52973, "name": "Leblebi Soup", "category": "Vegetarian", "area": "Tunisian"}]
+
+
+def test_skips_recipe_without_name():
+    raw = [{"idMeal": "53487", "strMeal": "", "strCategory": "Starter", "strArea": None}]
+    assert clean_data(raw) == []
+
+
+def test_returns_a_list():
+    assert isinstance(clean_data([]), list)`,
+      sampleOutput: "...                                                                      [100%]\n3 passed in 0.00s",
+      issues: [
+        {
+          lines: [1],
+          title: "The invalid id decision has no test",
+          detail: "The README says that a recipe with an id such as <code>\"N/A\"</code> is skipped, but no test checks it. Add a record with <code>\"idMeal\": \"N/A\"</code> and check that <code>clean_data()</code> returns <code>[]</code>."
+        },
+        {
+          lines: [9, 10, 11],
+          title: "The fill decision has no test",
+          detail: "This record has <code>\"strArea\": None</code>, but the record is skipped because it has no name. The test never checks the <code>\"Unknown\"</code> default. Use a record with a name and a <code>None</code> area, and check the area."
+        },
+        {
+          lines: [14, 15],
+          title: "It checks only the type",
+          detail: "Any list passes. Check the value: <code>assert clean_data([]) == []</code>."
+        }
+      ],
+      strengths: [
+        "The first test checks every field of one clean record.",
+        "Each record is written by hand, and no test calls the API."
+      ],
+      followUp: "Compare the README with the tests. Which decision has a test, and which decisions do not?"
     }
   ],
 
@@ -750,28 +1053,32 @@ save_csv(meals)`,
   // ------------------------------------------------------------------
   bugClinic: {
     commonProblems: [
-      { q: "Does your Week 10 program still run from start to finish? Fix that before you work on the extension.", tag: "Week 10" },
+      { q: "Does your Week 10 program still run from start to finish, and do your Week 10 tests pass? Fix that before you work on the extension.", tag: "Week 10" },
       { q: "Did you install matplotlib with your virtual environment active, and did you update <code>requirements.txt</code>?", tag: "ModuleNotFoundError" },
       { q: "Is your PNG file blank? Call <code>plt.savefig()</code> before <code>plt.show()</code>.", tag: "Option A" },
-      { q: "Does the chart have a title that states the question, and labels on both axes?", tag: "Option A" },
-      { q: "Do long labels overlap? Add <code>plt.xticks(rotation=45, ha=\"right\")</code> and <code>plt.tight_layout()</code>.", tag: "Option A" },
+      { q: "Does the chart have a title that states the question, and labels on both axes? Do long labels overlap? Add <code>plt.xticks(rotation=45, ha=\"right\")</code> and <code>plt.tight_layout()</code>.", tag: "Option A" },
       { q: "Does <code>int()</code> or <code>float()</code> receive <code>None</code>, <code>\"\"</code>, or <code>\"N/A\"</code>? Use <code>try/except (ValueError, TypeError)</code>.", tag: "TypeError" },
       { q: "Do all cleaned dictionaries have the same keys, spelled the same way as <code>fieldnames</code>?", tag: "DictWriter ValueError" },
       { q: "Did you call <code>writer.writeheader()</code> before <code>writer.writerows()</code>? Open the CSV file and check the first row.", tag: "Option B" },
       { q: "Does a cell contain a list or a dictionary? Turn it into text or a number first, or leave the field out.", tag: "Option B" },
+      { q: "Does your test check the PNG or CSV file? Test the function that produces the numbers or the clean records instead.", tag: "Testing" },
+      { q: "Does each decision in your <code>## Data Cleaning Decisions</code> section have its own test?", tag: "Option B tests" },
+      { q: "Does pytest draw or save a chart when it runs? Move the <code>matplotlib</code> calls from the top level into <code>make_chart()</code>.", tag: "Option A tests" },
       { q: "Did you import <strong>and use</strong> a standard library module besides <code>csv</code>, such as <code>datetime</code> or <code>os</code>?", tag: "Both tracks" }
     ],
     submitChecklist: [
-      "Your Week 10 program still runs from main.py from start to finish.",
+      "Your project is in your python-intro-final-project repository, and your Week 10 program still runs from main.py from start to finish.",
       "The extension code is in its own functions with parameters and return values.",
       "You import and use at least one standard library module besides csv.",
-      "Option A: the chart answers a question and has a descriptive title, both axis labels, and readable tick labels.",
-      "Option A: the PNG file is committed, and requirements.txt lists matplotlib.",
-      "Option B: the cleaning function handles missing values, types, and invalid records, and csv.DictWriter writes a header row.",
-      "Option B: a sample CSV file is committed.",
+      "test_main.py keeps your Week 10 tests and adds at least three tests for your extension's data function. No test calls the API, and pytest reports that all tests pass.",
+      "Option A: the tests check the chart data for a normal case, an empty list, and one more risk.",
+      "Option A: the chart answers a question and has a descriptive title, both axis labels, and readable tick labels. The PNG file is committed, and requirements.txt lists matplotlib.",
+      "Option B: each decision in ## Data Cleaning Decisions has a test.",
+      "Option B: the cleaning function handles missing values, types, and invalid records, csv.DictWriter writes a header row, and a sample CSV file is committed.",
       "README.md has your extension track, the Visualization or Data Cleaning Decisions section (3 to 5 sentences), and your video link.",
-      "The pull request description says which option you chose and what it adds, and it has your video link.",
-      "Your commits show progress across both weeks, and you did not squash your Week 10 commits."
+      "The pull request description says which option you chose and what it adds, and it has your video link. The video shows the test for the decision that you explain.",
+      "Your commits show progress across both weeks, and you did not squash your Week 10 commits.",
+      "You submitted the link to your repository, not a pull request link."
     ]
   }
 });

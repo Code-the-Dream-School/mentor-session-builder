@@ -19,6 +19,8 @@
   github.com:your-username/python-intro-homework.git. Commit hashes are
   real for that run, but every student's hashes will be different.
   The ssh -T message is GitHub's standard reply, copied from the lesson.
+  The mkdir, git push, and git clone errors were recorded on macOS (zsh,
+  Git 2.50.1) in a scratch folder.
 
   Taught by the end of Week 2: everything from Week 1, plus the terminal
   (pwd, ls, ls -a, ls -la, cd, cd .., cd ~, mkdir, mkdir -p, touch),
@@ -28,10 +30,21 @@
   VS Code (Python extension, Select Interpreter, built-in terminal, saving),
   git --version, git config --global, SSH keys (ssh -T), fork, clone,
   git add / commit / push, git checkout -b, git status, git log --oneline,
-  and pull requests on a fork.
+  and pull requests on a fork. Students also read git status output before
+  and after git add . (Warmup 3), without the Week 3 terms.
   NOT taught yet: if/else, loops, lists (beyond split), len(), indexing,
   round(), try/except, .gitignore, merge conflicts, git branch details
   (Week 3 explains branches, staging, and the full workflow).
+
+  Read First (graded, read_first.txt): students run python not_a_real_file.py,
+  pyhton --version, and cd week-9000, then explain each message, say which
+  program reported it (Python or the terminal), and give two reasons the first
+  error can happen for a file that exists. Warmup 4 fixes a tip calculator with
+  int("40.50"). Never reuse those commands or that bug here.
+  Lesson 2.4 now teaches "Who reported the error?" (the first word of the message
+  names the program), with gti status and ls homework_files. The slide of the same
+  name below teaches the idea with different commands (clera, cat notes.txt, and a
+  Python traceback), so Read First stays practice of a taught idea.
 */
 CTD.registerWeek({
   course: "python-intro",
@@ -43,6 +56,7 @@ CTD.registerWeek({
     "Install Python and VS Code and check that both work",
     "Move around your folders with terminal commands (pwd, ls, cd, mkdir)",
     "Run a Python script from the terminal",
+    "Read a terminal error message and explain what went wrong",
     "Set up Git with your name and email, and explain the difference between Git and GitHub",
     "Fork and clone the homework repository, and open a pull request on your own fork"
   ],
@@ -50,6 +64,7 @@ CTD.registerWeek({
   beforeNextSession: [
     "Fork the homework repository, clone your fork, and push hello.py to test your setup.",
     "Create an assignment-2 branch, and work in a week-2/assignment-2/ folder.",
+    "Start with the Read First task. Write your answers in read_first.txt in your assignment-2 folder.",
     "Finish the four warmups and the temperature converter (mini_project.py).",
     "Push your branch and open a pull request into main on your own fork.",
     "Record your 3 to 5 minute video reflection.",
@@ -221,7 +236,7 @@ CTD.registerWeek({
           code: "python3 --version\npip3 --version\ngit --version",
           output: "Python 3.12.0\npip 23.2.1 from /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/pip (python 3.12)\ngit version 2.50.1 (Apple Git-155)",
           note: "This example computer has Python 3.12. For this class, install the newest version from python.org. Your numbers and paths will be different.",
-          ask: "Your terminal says <code>command not found: python</code>, but <code>python3 --version</code> works. Is Python installed?",
+          ask: "On your computer, <code>python3 --version</code> shows a version number, but <code>python --version</code> does not. Is Python installed?",
           answer: "Yes. On this computer, Python 3 is installed with the name <code>python3</code>. After you activate a virtual environment, <code>python</code> also works."
         },
         {
@@ -283,8 +298,8 @@ CTD.registerWeek({
           title: "Python looks in the current folder",
           points: [
             "<code>python practice.py</code> looks for <code>practice.py</code> in the folder you are in now.",
-            "If the file is in a different folder, Python shows <code>can't open file</code> and <code>No such file or directory</code>.",
-            "Use <code>pwd</code> and <code>ls</code> to check where you are and what is there."
+            "If the file is in a different folder, the command does not run your code.",
+            "Before you run a file, use <code>pwd</code> and <code>ls</code> to check where you are and what is there."
           ],
           terminal: {
             cwd: "~",
@@ -297,8 +312,8 @@ CTD.registerWeek({
               }
             }
           },
-          ask: "Type <code>python hello.py</code> from your home folder. Read the error. What are two ways to fix it?",
-          answer: "Move to the right folder first with <code>cd python_class/python-intro-homework</code>, and then run <code>python hello.py</code>. Or give the path to the file: <code>python python_class/python-intro-homework/hello.py</code>."
+          ask: "You are in your home folder. Find <code>hello.py</code> with <code>ls</code> and <code>cd</code>, and then run it. Which commands did you use?",
+          answer: "Type <code>cd python_class/python-intro-homework</code>, check with <code>ls</code> that <code>hello.py</code> is there, and then run <code>python hello.py</code>."
         },
         {
           title: "A program without print() shows nothing",
@@ -320,6 +335,26 @@ CTD.registerWeek({
           code: 'print("Loading your profile...")\ncity = "Raleigh"\nprint(f"City: {cty}")',
           ask: "Run the code. Which line ran before the error? Which line has the problem?",
           answer: "Line 1 ran and printed \"Loading your profile...\". Line 3 has a <code>NameError</code>, because <code>cty</code> is misspelled. Python suggests <code>city</code>, and here the suggestion is correct."
+        },
+        {
+          title: "Who reported the error?",
+          points: [
+            "Before you fix an error, find out which program reported it. The first word of the message usually tells you.",
+            "<strong>The terminal (shell)</strong> reports a command it cannot run. Its messages start with <code>zsh:</code> on a Mac, or <code>bash:</code> in Git Bash. Check what you typed.",
+            "<strong>Another program</strong>, such as <code>cat</code> or <code>ls</code>, starts its message with its own name. Check the file or folder name, and the folder you are in.",
+            "<strong>Python</strong> prints a <code>Traceback</code> that names your file and a line number. Check your code."
+          ],
+          terminal: {
+            cwd: "~/python_class/working",
+            tree: {
+              "Documents": {},
+              "python_class": {
+                "working": { "report.py": 'print("Building the report...")\nhours = 6\nprint(f"Hours: {hour}")\n' }
+              }
+            }
+          },
+          ask: "Type <code>clera</code>, then <code>cat notes.txt</code>, then <code>python report.py</code>. Which program reported each error, and how can you tell?",
+          answer: "The shell reported <code>clera</code>: the message starts with <code>zsh:</code>, because no program has that name (the command is <code>clear</code>). The <code>cat</code> program reported the missing file: its message starts with <code>cat:</code>. Python reported the last error: it printed a <code>Traceback</code> with the file name, line 3, and a <code>NameError</code>."
         },
         {
           title: "Edit, save, run, repeat",
@@ -441,7 +476,7 @@ CTD.registerWeek({
           lang: "bash",
           code: 'git add .\ngit commit -m "Add warmup1 and warmup2 for week 2"\ngit log --oneline',
           output: "[assignment-2 2584add] Add warmup1 and warmup2 for week 2\n 2 files changed, 2 insertions(+)\n create mode 100644 week-2/assignment-2/warmup1.py\n create mode 100644 week-2/assignment-2/warmup2.py\n2584add Add warmup1 and warmup2 for week 2\n99e92af Add hello.py\n363a8d3 Initial commit",
-          note: "Your hashes will be different. Warmup 3 asks you to paste your own git log --oneline output as a comment.",
+          note: "Your hashes will be different. Warmup 3 asks you to paste your own git status output (before and after git add .) and your own git log --oneline output as comments.",
           ask: "In <code>git log --oneline</code>, is the newest commit at the top or at the bottom?",
           answer: "The newest commit is at the top. \"Add warmup1 and warmup2 for week 2\" is the most recent commit, and \"Initial commit\" is the oldest."
         },
@@ -466,20 +501,22 @@ CTD.registerWeek({
           title: "This week's assignment",
           points: [
             "Do all of your work on the <code>assignment-2</code> branch, inside <code>week-2/assignment-2/</code>.",
+            "Start with the <strong>Read First</strong> task. Your explanations are graded, and the exact text of each message is not graded.",
             "Run every file from the terminal with <code>python</code> and the file name."
           ],
           table: {
             head: ["File", "What it does"],
             rows: [
+              ["<code>read_first.txt</code>", "Your answers about three terminal error messages"],
               ["<code>warmup1.py</code>", "Prints <code>Python is working!</code>, with the command and its output pasted as comments"],
               ["<code>warmup2.py</code>", "Asks for today's date with <code>input()</code> and prints it in a sentence. The comments list your real navigation commands."],
-              ["<code>warmup3.py</code>", "Your real <code>git log --oneline</code> output as a comment, and a message about what you learned"],
-              ["<code>warmup4.py</code>", "A bug you made on purpose and then fixed, with comments about the error, the cause, and the fix"],
+              ["<code>warmup3.py</code>", "Your real <code>git status</code> output before and after <code>git add .</code>, a sentence about what changed, your real <code>git log --oneline</code> output, and a message about what you learned"],
+              ["<code>warmup4.py</code>", "A tip calculator that someone else wrote, with your five answers as comments and the bug fixed"],
               ["<code>mini_project.py</code>", "Converts Fahrenheit to Celsius with <code>(fahrenheit - 32) * 5 / 9</code> and shows one decimal place"]
             ]
           },
           ask: "Which warmup must run without an error, even though it is about an error?",
-          answer: "Warmup 4. Make the bug, run it, and read the error. Then fix the bug, so the file you submit runs without an error."
+          answer: "Warmup 4. Predict, run the script, and read the error. Then fix the bug, so the file you submit runs without an error and the bill is still 40.50."
         }
       ]
     }
@@ -581,37 +618,37 @@ CTD.registerWeek({
   // ------------------------------------------------------------------
   errorDetective: [
     {
-      title: "The missing folder",
+      title: "The folder is already there",
       lang: "bash",
-      code: "cd ~/python_class\ncd workng",
-      traceback: "cd: no such file or directory: workng",
-      where: 2,
-      what: "No such file or directory",
-      why: "The folder name is misspelled. The folder is <code>working</code>, but the command says <code>workng</code>, so the terminal cannot find it.",
-      fix: "cd ~/python_class\ncd working",
-      takeaway: "Type the first few letters and press <kbd>Tab</kbd>. The terminal completes the name, so you avoid typing mistakes. Use <code>ls</code> to see the real names."
+      code: "cd ~/python_class/python-intro-homework\nmkdir -p week-2/assignment-2\nmkdir week-2",
+      traceback: "mkdir: week-2: File exists",
+      where: 3,
+      what: "File exists",
+      why: "Line 2 already created <code>week-2</code>. On line 3, <code>mkdir</code> cannot create a second folder with the same name, so it stops. Your folder and your files are safe.",
+      fix: "cd ~/python_class/python-intro-homework\nmkdir -p week-2/assignment-2\nls",
+      takeaway: "This message means that the folder already exists, so you do not need to create it again. Use <code>ls</code> to see what is there. <code>mkdir -p</code> does not show this message for a folder that already exists."
     },
     {
-      title: "Python cannot find the file",
+      title: "Clone twice",
       lang: "bash",
-      code: "cd ~/python_class/python-intro-homework\npython3 warmup1.py",
-      traceback: "/Library/Frameworks/Python.framework/Versions/3.12/Resources/Python.app/Contents/MacOS/Python: can't open file '/Users/student/python_class/python-intro-homework/warmup1.py': [Errno 2] No such file or directory",
+      code: "cd ~/python_class\ngit clone git@github.com:your-username/python-intro-homework.git",
+      traceback: "fatal: destination path 'python-intro-homework' already exists and is not an empty directory.",
       where: 2,
-      what: "The message \"can't open file\"",
-      why: "This message is long and confusing. The first part is only the location of Python on this computer. The important part is the path in quotation marks: Python looked for <code>warmup1.py</code> in <code>python-intro-homework</code>, but the file is in <code>week-2/assignment-2</code>.",
-      fix: "cd ~/python_class/python-intro-homework/week-2/assignment-2\npython3 warmup1.py",
-      takeaway: "The path at the start of the message is different on every computer, so you can skip it. Read the path in quotation marks, and compare it with <code>pwd</code>."
+      what: "Git did not clone the repository",
+      why: "You already cloned your fork into this folder. \"Destination path\" means the folder where Git wants to put the copy. A folder with that name already exists, so Git stops and does not change it.",
+      fix: "cd ~/python_class/python-intro-homework\ngit status",
+      takeaway: "You clone a repository only once. After that, use <code>cd</code> to go into the folder and keep working. \"Fatal\" sounds serious, but here it only means that Git stopped."
     },
     {
-      title: "Command not found",
+      title: "Push to where?",
       lang: "bash",
-      code: "cd ~/python_class/python-intro-homework\npython hello.py",
-      traceback: "zsh: command not found: python",
-      where: 2,
-      what: "command not found",
-      why: "The terminal does not know a command named <code>python</code>. On this Mac, Python 3 is installed as <code>python3</code>, and no virtual environment is active.",
-      fix: "cd ~/python_class/python-intro-homework\npython3 hello.py",
-      takeaway: "\"Command not found\" is about the command name, not about your Python code. Check the spelling, try <code>python3</code>, or activate your virtual environment so that <code>python</code> works."
+      code: "git checkout -b assignment-2\ngit add .\ngit commit -m \"Add warmup1\"\ngit push",
+      traceback: "fatal: The current branch assignment-2 has no upstream branch.\nTo push the current branch and set the remote as upstream, use\n\n    git push --set-upstream origin assignment-2\n\nTo have this happen automatically for branches without a tracking\nupstream, see 'push.autoSetupRemote' in 'git help config'.",
+      where: 4,
+      what: "Git did not push",
+      why: "This message is long and confusing, and that is normal. The new branch exists only on your computer, and you did not tell Git where to send it. An \"upstream branch\" is the matching branch on GitHub.",
+      fix: "git checkout -b assignment-2\ngit add .\ngit commit -m \"Add warmup1\"\ngit push origin assignment-2",
+      takeaway: "Name the remote and the branch every time: <code>git push origin assignment-2</code>. Your commit is safe on your computer, so you can run the push again."
     },
     {
       title: "Nothing to commit",
@@ -637,16 +674,14 @@ CTD.registerWeek({
       takeaway: "This error is the same in the terminal as in Week 1. Convert input with <code>float()</code> when the user may type a decimal number."
     },
     {
-      title: "Body temperature",
-      code: 'temp = int(input("Body temperature: "))\nprint(f"You entered {temp} degrees.")',
-      input: "98.6",
-      traceback: 'Traceback (most recent call last):\n  File "main.py", line 1, in <module>\n    temp = int(input("Body temperature: "))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: invalid literal for int() with base 10: \'98.6\'',
-      where: 1,
-      what: "ValueError",
-      why: "This message is hard to read. \"Literal\" means the text the user typed, and \"base 10\" means normal numbers. <code>int()</code> converts only whole numbers, and <code>98.6</code> has a decimal point.",
-      fix: 'temp = float(input("Body temperature: "))\nprint(f"You entered {temp} degrees.")',
-      fixInput: "98.6",
-      takeaway: "When you see <code>invalid literal for int()</code>, look at the value at the end of the message. If it has a decimal point, use <code>float()</code> instead of <code>int()</code>."
+      title: "A command inside the code",
+      code: '# Command:\npython warmup1.py\n# Output: Python is working!\nprint("Python is working!")',
+      traceback: '  File "main.py", line 2\n    python warmup1.py\n           ^^^^^^^\nSyntaxError: invalid syntax',
+      where: 2,
+      what: "SyntaxError",
+      why: "Line 2 is a terminal command. Python reads every line that does not start with <code>#</code>, so it tries to read the command as Python code and cannot.",
+      fix: '# Command: python warmup1.py\n# Output: Python is working!\nprint("Python is working!")',
+      takeaway: "When you paste commands or output from the terminal into a <code>.py</code> file, start every pasted line with <code>#</code>. Then Python skips those lines."
     },
     {
       title: "The average is too high",
@@ -680,31 +715,31 @@ CTD.registerWeek({
         "Prints the result with an <strong>f-string</strong>",
         "Shows exactly <strong>one</strong> decimal place, for example <code>72.0°F is 22.2°C.</code>"
       ],
-      code: 'temp = int(input("Enter a temperature in Fahrenheit: "))\ncelsius = (temp - 32) * 5 / 9\nprint(str(temp) + "°F is " + str(celsius) + "°C.")',
+      code: 'temp = float(input("Enter a temperature in Fahrenheit: "))\ncelsius = (temp - 32) * 5 / 9\nprint("The temperature in Celsius is " + str(celsius))',
       sampleInput: "72",
       testInput: "98.6",
-      sampleOutput: "Enter a temperature in Fahrenheit: 72\n72°F is 22.22222222222222°C.",
+      sampleOutput: "Enter a temperature in Fahrenheit: 72\nThe temperature in Celsius is 22.22222222222222",
       issues: [
-        {
-          lines: [1],
-          title: "It uses int() instead of float()",
-          detail: "Test it with <code>98.6</code>. Python raises <code>ValueError: invalid literal for int() with base 10: '98.6'</code>. Temperatures often have decimals, so the input needs <code>float()</code>."
-        },
         {
           lines: [3],
           title: "It does not show one decimal place",
-          detail: "The output is <code>22.22222222222222°C</code>. The assignment asks for exactly one decimal place: <code>{celsius:.1f}</code> shows <code>22.2</code>."
+          detail: "The output is <code>22.22222222222222</code>. The assignment asks for exactly one decimal place: <code>{celsius:.1f}</code> shows <code>22.2</code>."
         },
         {
           lines: [3],
           title: "It uses + instead of an f-string",
           detail: "The code works, but the assignment asks for an f-string. An f-string is also shorter, because you do not need <code>str()</code>."
+        },
+        {
+          lines: [3],
+          title: "The output does not match the example format",
+          detail: "The assignment shows <code>72.0°F is 22.2°C.</code> This output does not show the Fahrenheit temperature, the degree signs, or the period at the end."
         }
       ],
       strengths: [
+        "It converts the input with <code>float()</code>, so decimal temperatures such as 98.6 work.",
         "The formula is correct, and the parentheses are in the right place.",
-        "The prompt matches the assignment's example exactly.",
-        "The code is short and easy to read."
+        "The prompt matches the assignment's example exactly."
       ],
       followUp: "The AI's sample run used 72, and the code worked. Which test values would you try? The assignment lists 72, 32, and 212."
     },
@@ -766,7 +801,7 @@ CTD.registerWeek({
         "The output sentence matches the assignment's format.",
         "The comments are at the top of the file, where the assignment asks for them."
       ],
-      followUp: "Some parts of an assignment are proof of your own work, such as your commands and your git log. Which parts of this week's assignment can only come from your own computer?"
+      followUp: "Some parts of an assignment are proof of your own work, such as your commands, your git status, and your git log. Which parts of this week's assignment can only come from your own computer?"
     }
   ],
 
@@ -775,6 +810,9 @@ CTD.registerWeek({
   // ------------------------------------------------------------------
   bugClinic: {
     commonProblems: [
+      { q: "In <code>read_first.txt</code>, did you explain each error in your own words, and not only paste the message? Your explanations are graded. The exact text of the messages is not graded.", tag: "Read First" },
+      { q: "In Warmup 4, did you explain <em>why</em> the line failed and what happened to the lines after it? Your prediction is not graded. Is the bill still 40.50 after your fix?", tag: "Warmup 4" },
+      { q: "Did you paste <code>git status</code> two times, once before <code>git add .</code> and once after it, and describe what changed?", tag: "Warmup 3" },
       { q: "Does your pull request link contain <code>Code-the-Dream-School</code>? Close it, and open a new one with your own fork as the base repository.", tag: "Pull request" },
       { q: "Did you copy the clone address from your own fork's page? It must start with <code>git@github.com:</code> and then your own username.", tag: "Clone" },
       { q: "Does <code>pwd</code> show the folder that contains your file? Use <code>ls</code> to check that the file is there.", tag: "Wrong folder" },
@@ -791,8 +829,9 @@ CTD.registerWeek({
       "You are on the assignment-2 branch, and your files are in week-2/assignment-2/.",
       "warmup1.py prints exactly Python is working! and has the command and its output as comments at the top.",
       "warmup2.py uses input(\"What is today's date? \"), prints the date in a sentence, and lists your real navigation commands as comments.",
-      "warmup3.py has your own git log --oneline output as a comment and prints what you learned. It is committed too.",
-      "warmup4.py runs without an error, and its comments describe the error message, the cause, and the fix.",
+      "read_first.txt is in your assignment-2 folder. For each of the three commands, it has the error message, which program reported it, and what went wrong. It also answers question 4.",
+      "warmup3.py has your two git status outputs (before and after git add .) with one or two sentences about what changed, your own git log --oneline output, and a message about what you learned. It is committed too.",
+      "warmup4.py has the tip calculator with the bug fixed, so it runs without an error and the bill is still 40.50. Its comments answer all five questions.",
       "mini_project.py uses input() with float(), the formula (fahrenheit - 32) * 5 / 9, and an f-string with one decimal place (72 gives 22.2, 32 gives 0.0, and 212 gives 100.0).",
       "You ran git add, git commit, and git push origin assignment-2.",
       "Your pull request goes from assignment-2 into main on your own fork, and its link does not contain Code-the-Dream-School (URL1).",
